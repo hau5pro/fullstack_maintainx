@@ -1,0 +1,151 @@
+.app {
+  background-color: #1887fc;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 2rem;
+  color: white;
+  text-align: center;
+  padding-top: 50px;
+}
+
+.app-logo {
+  animation: app-logo-scale infinite alternate 2s ease-in-out;
+  height: 10vmin;
+  pointer-events: none;
+}
+
+.app-body {
+  margin-top: 10px;
+  font-size: 0.8em;
+  width: 450px;
+}
+
+.nav-menu {
+  margin-top: 30px;
+  list-style-type: none;
+}
+
+.nav-menu li {
+  display: inline-block;
+  padding: 8px;
+}
+
+.nav-menu-active-link {
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.nav-menu-active-link:hover {
+  color: white;
+}
+
+a {
+  color: white;
+}
+
+a:hover {
+  color: lightskyblue;
+}
+
+@keyframes app-logo-scale {
+  from {
+    transform: scale(0.5);
+  }
+
+  to {
+    transform: scale(1.5);
+  }
+}
+
+.option-row {
+  margin-bottom: 20px;
+  text-align: right;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th {
+  background-color: #001e40;
+}
+
+.work-order-list-name {
+  width: 70%;
+}
+
+.empty-list {
+  font-style: italic;
+}
+
+.work-order-details {
+  text-align: left;
+}
+
+.work-order-assignee {
+  position: relative;
+}
+
+.work-order-assignee-tooltip {
+  display: none;
+}
+
+.work-order-button-row {
+  text-align: right;
+}
+
+button,
+.create-new-link {
+  outline: 0;
+  cursor: pointer;
+  background-color: #001e40;
+  border: 1px solid white;
+  border-radius: 4px;
+  padding: 8px;
+  color: white;
+  font-size: 1.1em;
+  font-weight: bold;
+}
+
+.create-new-link {
+  font-size: 0.9em;
+  text-decoration: none;
+  padding: 4px;
+}
+
+.create-new-link:hover {
+  color: white;
+}
+
+button:hover,
+.create-new-link:hover {
+  background-color: #136cc9;
+}
+
+label {
+  font-weight: bold;
+}
+
+.work-order-create {
+  text-align: left;
+}
+
+input,
+select {
+  margin: 8px 0;
+  font-size: 1.1em;
+  padding: 4px;
+  border-radius: 4px;
+  border: 1px solid #001e40;
+}
+
+input:focus {
+  box-shadow: 0 0 0 1px #001e40;
+}
+
+.name-input {
+  width: 300px;
+}
