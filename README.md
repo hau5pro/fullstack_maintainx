@@ -37,7 +37,7 @@ The setup comes with an home page with basic styling and an example frontend pag
 
 ## What we're asking
 
-- There is a simple console output in the backend that outputs every HTTP request. It currently outputs the HTTP method, the path requested and the status code of the response. _Add the date & time of the request at the beginning of the log, the format is up to you, but it has to be all numerical. For example: `1970-12-25 - 12:34:56`._
+- ✅ There is a simple console output in the backend that outputs every HTTP request. It currently outputs the HTTP method, the path requested and the status code of the response. _Add the date & time of the request at the beginning of the log, the format is up to you, but it has to be all numerical. For example: `1970-12-25 - 12:34:56`._
 - We provide a `/workorders` page where we list work orders. Work orders are currently listed in chronological order of creation. _Change this so that all OPEN work orders are shown first, but still in chronological order._
 - We provide a `/workorders/:id` page with details of a given work order: its name, its status, a list of its assignees and a button showing its current status.
   - _Add a small tooltip (written in CSS) such that when hovering an assignee's name, the tooltip shows their email address._
