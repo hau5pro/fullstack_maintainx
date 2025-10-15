@@ -5,6 +5,7 @@ import s from "./s";
 import { db, JoinType, SortOrder } from "./db/orm";
 import { WorkOrder, WorkOrderStatus } from "./modules/work-orders/work-order.model";
 import { User } from "./modules/users/user.model";
+import userRoutes from "./modules/users/user.routes";
 
 export function createApp() {
   const app = express();
@@ -114,18 +115,7 @@ export function createApp() {
     }
   });
 
-  router.get("/users", async (req, res) => {
-    let users = [];
-
-    try {
-      users = await db.select<User>("users");
-    } catch (e) {
-      console.error("DB error occurred:", e);
-      throw new Error();
-    }
-
-    res.json({ users });
-  });
+  app.use('/api/users', userRoutes);
 
   app.use("/api", router);
   app.use(function serverErrorHandler(
