@@ -6,6 +6,7 @@ import { db, JoinType, SortOrder } from "./db/orm";
 import { WorkOrder, WorkOrderStatus } from "./modules/work-orders/work-order.model";
 import { User } from "./modules/users/user.model";
 import userRoutes from "./modules/users/user.routes";
+import { errorMiddleware } from "./modules/shared/middleware/error.middleware";
 
 export function createApp() {
   const app = express();
@@ -118,16 +119,7 @@ export function createApp() {
   app.use('/api/users', userRoutes);
 
   app.use("/api", router);
-  app.use(function serverErrorHandler(
-    err: unknown,
-    req: express.Request,
-    res: express.Response,
-    next: express.NextFunction
-  ) {
-    res.status(500).send({
-      error: err instanceof Error ? err.message || "Unknown error" : err,
-    });
-  });
+  app.use(errorMiddleware);
 
   return app;
 }
