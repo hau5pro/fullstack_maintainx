@@ -1,7 +1,8 @@
 import express from "express";
-import { sql } from "./db";
+
 import s from "./s";
-import { IUser, IWorkOrder } from "./typings";
+import { IUser, IWorkOrder, WorkOrderStatus } from "./typings";
+import { db, JoinType, SortOrder } from "./db/orm";
 
 export function createApp() {
   const app = express();
@@ -24,10 +25,10 @@ export function createApp() {
       return;
     }
 
-    let workOrderId: number;
+    let workOrderId: number | undefined;
     try {
-      const [result] = await sql<{ id: number }>(`INSERT INTO work_orders (name) VALUES(?) RETURNING id;`, name);
-      workOrderId = result?.id;
+      const result = await db.insert("work_orders", { name });
+      workOrderId = result?.lastID;
     } catch (e) {
       console.error("DB error occurred:", e);
       throw new Error();
@@ -44,33 +45,32 @@ export function createApp() {
 
   router.put("/workorders/:id", async (req, res) => {
     const workOrderId = Number(req.params.id);
-    const newStatus = req.body.status;
+    const newStatus = req.body.status as WorkOrderStatus;
 
-    if (!workOrderId || !["OPEN", "CLOSED"].includes(newStatus)) {
-      res.sendStatus(400);
-      return;
+    // Basic validation
+    if (!workOrderId || !Object.values(WorkOrderStatus).includes(newStatus)) {
+      return res.sendStatus(400);
     }
 
     try {
-      await sql(`
-        -- TODO: Update the status of an existing work order.
-      `);
+      const result = await db.update("work_orders", { status: newStatus }, { id: workOrderId });
+
+      // sqlite3’s .run() returns { changes, lastID }
+      if (result.changes === 0) {
+        return res.sendStatus(404); // no work order found
+      }
+
+      res.json({ id: workOrderId, status: newStatus });
     } catch (e) {
       console.error("DB error occurred:", e);
-      throw new Error();
+      res.sendStatus(500);
     }
-
-    res.json({});
   });
 
   router.get("/workorders", async (req, res) => {
     let workOrders;
     try {
-      workOrders = await sql<IWorkOrder>(`
-        SELECT id, name, status
-        FROM work_orders
-        ORDER BY id;
-      `);
+      workOrders = await db.select<IWorkOrder>("work_orders", {}, { orderBy: "id", direction: SortOrder.Ascending });
     } catch (e) {
       console.error("DB error occurred:", e);
       throw new Error();
@@ -81,55 +81,42 @@ export function createApp() {
 
   router.get("/workorders/:id", async (req, res) => {
     const workOrderId = Number(req.params.id);
-    if (!workOrderId) {
-      res.sendStatus(400);
-      return;
+    if (!workOrderId) return res.sendStatus(400);
+
+    try {
+      const [workOrder] = await db.select<Pick<IWorkOrder, "name" | "status">>("work_orders", { id: workOrderId });
+
+      if (!workOrder) return res.sendStatus(404);
+
+      const assignees = await db.join<IUser>({
+        base: "work_order_assignees",
+        join: {
+          table: "users",
+          alias: "u",
+          on: "u.id = work_order_assignees.user_id",
+          type: JoinType.Left,
+        },
+        columns: "u.*",
+        where: { "work_order_assignees.work_order_id": workOrderId },
+      });
+
+      res.json({
+        workOrder: {
+          ...workOrder,
+          assignees,
+        },
+      });
+    } catch (e) {
+      console.error("DB error occurred:", e);
+      res.sendStatus(500);
     }
-
-    const workOrderResponsePromise = sql<Pick<IWorkOrder, "name" | "status">>(
-      `
-      SELECT name, status
-      FROM work_orders
-      WHERE id = ?;
-    `,
-      workOrderId
-    );
-    const assigneesResponsePromise = sql<IUser>(
-      `
-      SELECT u.*
-      FROM work_order_assignees woa
-      LEFT JOIN users u
-      ON u.id = woa.user_id
-      WHERE woa.work_order_id = ?;
-    `,
-      workOrderId
-    );
-
-    const workOrderResponse = await workOrderResponsePromise;
-    if (!workOrderResponse.length) {
-      res.sendStatus(404);
-      return;
-    }
-
-    const workOrder = workOrderResponse[0];
-    const assignees = await assigneesResponsePromise;
-
-    res.json({
-      workOrder: {
-        ...workOrder,
-        assignees,
-      },
-    });
   });
 
   router.get("/users", async (req, res) => {
     let users = [];
 
     try {
-      users = await sql<IUser>(`
-        SELECT u.*
-        FROM users u;
-      `);
+      users = await db.select<IUser>("users");
     } catch (e) {
       console.error("DB error occurred:", e);
       throw new Error();

@@ -2,6 +2,10 @@ import { open as sqliteOpen } from "sqlite";
 import { Database } from "sqlite3";
 let db = sqliteOpen({ filename: ":memory:", driver: Database });
 
+export async function getConnection() {
+  return db;
+}
+
 export const sql = <T = any>(...args: Parameters<Database["all"]>) =>
   db
     .then((dbo) => dbo.all<T[]>(...args))

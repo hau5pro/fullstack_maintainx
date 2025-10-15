@@ -1,5 +1,5 @@
 import { createApp } from "./app";
-import { initDb } from "./db";
+import { initDb } from "./db/db";
 
 initDb()
   .then(() => createApp())
