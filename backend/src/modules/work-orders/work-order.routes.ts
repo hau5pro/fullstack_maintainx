@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { WorkOrderController } from "./work-order.controller";
 import s from "../../s";
-import { asyncHandler } from "../shared/utils/asyncHandler";
+import { asyncHandler } from "../shared/utils/async-handler";
 
 const router = Router();
 const controller = new WorkOrderController();

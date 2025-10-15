@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { UserController } from "./user.controller";
-import { asyncHandler } from "../shared/utils/asyncHandler";
+import { asyncHandler } from "../shared/utils/async-handler";
 
 const router = Router();
 const controller = new UserController();
