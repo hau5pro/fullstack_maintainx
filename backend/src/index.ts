@@ -1,11 +1,12 @@
 import { createApp } from "./app";
+import { Config } from "./config/config";
 import { initDb } from "./db/db";
 
 initDb()
   .then(() => createApp())
   .then((app) => {
-    console.info("Server is running on http://localhost:4000");
-    app.listen(4000);
+    console.info(`Server is running on http://localhost:${Config.port}`);
+    app.listen(Config.port);
   })
   .catch((e) => {
     console.error("DB error occurred:", e);
