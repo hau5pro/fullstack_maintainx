@@ -1,11 +1,12 @@
 import { Request, Response } from "express";
 import { UserService } from "./user.service";
 
-const service = new UserService();
-
 export class UserController {
+
+  constructor(private userService = new UserService()) {}
+
   async list(_: Request, res: Response) {
-    const users = await service.findAll();
+    const users = await this.userService.findAll();
 
     res.json({ users });
   }
