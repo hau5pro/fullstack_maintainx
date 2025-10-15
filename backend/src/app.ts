@@ -1,8 +1,10 @@
 import express from "express";
 
 import s from "./s";
-import { IUser, IWorkOrder, WorkOrderStatus } from "./typings";
+
 import { db, JoinType, SortOrder } from "./db/orm";
+import { WorkOrder, WorkOrderStatus } from "./modules/work-orders/work-order.model";
+import { User } from "./modules/users/user.model";
 
 export function createApp() {
   const app = express();
@@ -70,7 +72,7 @@ export function createApp() {
   router.get("/workorders", async (req, res) => {
     let workOrders;
     try {
-      workOrders = await db.select<IWorkOrder>("work_orders", {}, { orderBy: "id", direction: SortOrder.Ascending });
+      workOrders = await db.select<WorkOrder>("work_orders", {}, { orderBy: "id", direction: SortOrder.Ascending });
     } catch (e) {
       console.error("DB error occurred:", e);
       throw new Error();
@@ -84,11 +86,11 @@ export function createApp() {
     if (!workOrderId) return res.sendStatus(400);
 
     try {
-      const [workOrder] = await db.select<Pick<IWorkOrder, "name" | "status">>("work_orders", { id: workOrderId });
+      const [workOrder] = await db.select<Pick<WorkOrder, "name" | "status">>("work_orders", { id: workOrderId });
 
       if (!workOrder) return res.sendStatus(404);
 
-      const assignees = await db.join<IUser>({
+      const assignees = await db.join<User>({
         base: "work_order_assignees",
         join: {
           table: "users",
@@ -116,7 +118,7 @@ export function createApp() {
     let users = [];
 
     try {
-      users = await db.select<IUser>("users");
+      users = await db.select<User>("users");
     } catch (e) {
       console.error("DB error occurred:", e);
       throw new Error();
