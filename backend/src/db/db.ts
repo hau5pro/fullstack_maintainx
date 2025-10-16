@@ -77,6 +77,22 @@ export async function initDb() {
       (6, 5),
       (4, 8);
   `);
+
+  // Indexes (with dupe protection)
+  await sql(`
+    CREATE INDEX IF NOT EXISTS idx_work_orders_status
+    ON work_orders(status);
+  `);
+
+  await sql(`
+    CREATE INDEX IF NOT EXISTS idx_assignees_work_order_id
+    ON work_order_assignees(work_order_id);
+  `);
+
+  await sql(`
+    CREATE INDEX IF NOT EXISTS idx_assignees_user_id
+    ON work_order_assignees(user_id);
+  `);
 }
 
 export async function safeFreshTestDb() {
