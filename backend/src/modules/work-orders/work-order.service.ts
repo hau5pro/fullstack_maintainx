@@ -38,7 +38,7 @@ export class WorkOrderService {
       const workOrders = await db.select<WorkOrder>(
         "work_orders",
         {},
-        { orderBy: "id", direction: SortOrder.Ascending }
+        { orderBy: "CASE WHEN status = 'OPEN' THEN 0 ELSE 1 END, id", direction: SortOrder.Ascending }
       );
       return workOrders;
     } catch (e) {
