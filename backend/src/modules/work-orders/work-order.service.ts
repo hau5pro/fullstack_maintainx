@@ -2,13 +2,14 @@ import { db, JoinType, SortOrder } from "../../db/orm";
 import { WorkOrder, WorkOrderStatus } from "./work-order.model";
 import { User } from "../users/user.model";
 import { ValidationError, NotFoundError, DatabaseError } from "../shared/errors";
+import { Tables } from "../../db/tables";
 
 export class WorkOrderService {
   async create(name: string): Promise<number> {
     if (!name?.trim()) throw new ValidationError("Work order name is required");
 
     try {
-      const result = await db.insert("work_orders", { name: name.trim() });
+      const result = await db.insert(Tables.WorkOrders, { name: name.trim() });
       if (!result.lastID) throw new DatabaseError("Failed to create work order");
       return result.lastID;
     } catch (e) {
@@ -24,7 +25,7 @@ export class WorkOrderService {
     }
 
     try {
-      const result = await db.update("work_orders", { status }, { id });
+      const result = await db.update(Tables.WorkOrders, { status }, { id });
       if (result.changes === 0) throw new NotFoundError(`Work order ${id} not found`);
     } catch (e) {
       if (e instanceof NotFoundError) throw e;
@@ -36,7 +37,7 @@ export class WorkOrderService {
   async findAll(): Promise<WorkOrder[]> {
     try {
       const workOrders = await db.select<WorkOrder>(
-        "work_orders",
+        Tables.WorkOrders,
         {},
         { orderBy: "CASE WHEN status = 'OPEN' THEN 0 ELSE 1 END, id", direction: SortOrder.Ascending }
       );
@@ -51,19 +52,22 @@ export class WorkOrderService {
     if (!id) throw new ValidationError("Work order ID is required");
 
     try {
-      const [workOrder] = await db.select<Pick<WorkOrder, "id" | "name" | "status">>("work_orders", { id });
+      const [workOrder] = await db.select<Pick<WorkOrder, "id" | "name" | "status">>(Tables.WorkOrders, { id });
+
       if (!workOrder) throw new NotFoundError(`Work order ${id} not found`);
 
+      const base = Tables.WorkOrderAssignees;
+
       const assignees = await db.join<User>({
-        base: "work_order_assignees",
+        base,
         join: {
-          table: "users",
+          table: Tables.Users,
           alias: "u",
-          on: "u.id = work_order_assignees.user_id",
+          on: `u.id = ${base}.user_id`,
           type: JoinType.Left,
         },
         columns: "u.*",
-        where: { "work_order_assignees.work_order_id": id },
+        where: { [`${base}.work_order_id`]: id },
       });
 
       return { ...workOrder, assignees };
