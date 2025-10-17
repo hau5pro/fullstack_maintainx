@@ -1,8 +1,9 @@
-import { User } from "./user.model";
+
 import { DatabaseError, NotFoundError } from "../shared/errors";
 import { db, SortOrder } from "../../db/orm";
 import { Tables } from "../../db/tables";
-import { PaginatedResult } from "../shared/types/pagination";
+import { PaginatedResult, User } from "@shared";
+
 
 export class UserService {
 

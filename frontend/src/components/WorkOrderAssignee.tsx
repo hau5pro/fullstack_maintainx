@@ -1,8 +1,9 @@
+import { User } from "@shared";
 import React from "react";
-import { IUser } from "../typings";
+
 
 interface IProps {
-  user: IUser;
+  user: User;
 }
 
 export default function WorkOrderAssignee({ user }: IProps) {

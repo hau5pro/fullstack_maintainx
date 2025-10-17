@@ -1,4 +1,4 @@
-import { User } from "../users/user.model";
+import { User } from "./user.model";
 
 // This generates runtime values, thus this file can't be .d.ts.
 export enum WorkOrderStatus {

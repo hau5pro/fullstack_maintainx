@@ -2,8 +2,9 @@ import React from "react";
 import Loading from "../components/library/Loading";
 import WorkOrderAssignee from "../components/WorkOrderAssignee";
 import fetchApi, { HTTPError } from "../utils/fetchApi";
-import { IWorkOrder } from "../typings";
+
 import { useNavigate, useParams } from "react-router-dom";
+import { WorkOrder } from "@shared";
 
 type IWorkOrdetailsParams = {
   id: string;
@@ -14,7 +15,7 @@ export default function WorkOrderDetails(props: IProps) {
   const navigate = useNavigate();
   const params = useParams<IWorkOrdetailsParams>();
   const [shouldRedirect, setShouldRedirect] = React.useState(false);
-  const [workOrder, setWorkOrder] = React.useState<IWorkOrder>();
+  const [workOrder, setWorkOrder] = React.useState<WorkOrder>();
 
   const workOrderId = Number(params.id);
 
@@ -25,7 +26,7 @@ export default function WorkOrderDetails(props: IProps) {
       }
 
       try {
-        const { workOrder }: { workOrder: IWorkOrder } = await fetchApi({
+        const { workOrder }: { workOrder: WorkOrder } = await fetchApi({
           endpoint: `/workorders/${workOrderId}`,
         });
         setWorkOrder(workOrder);

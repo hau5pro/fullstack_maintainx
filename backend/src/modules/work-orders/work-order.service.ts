@@ -1,9 +1,7 @@
 import { db, JoinType, SortOrder } from "../../db/orm";
-import { WorkOrder, WorkOrderStatus } from "./work-order.model";
-import { User } from "../users/user.model";
 import { ValidationError, NotFoundError, DatabaseError } from "../shared/errors";
 import { Tables } from "../../db/tables";
-import { PaginatedResult } from "../shared/types/pagination";
+import { WorkOrderStatus, PaginatedResult, WorkOrder, User } from "@shared";
 
 export class WorkOrderService {
   static readonly paginationMaximum = 20;

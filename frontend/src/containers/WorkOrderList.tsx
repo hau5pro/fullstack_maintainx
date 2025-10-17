@@ -1,10 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import Loading from "../components/library/Loading";
-import { IWorkOrder } from "../typings";
 import fetchApi from "../utils/fetchApi";
+import { WorkOrder } from "@shared";
 
-interface IWorkOrderListItem extends Pick<IWorkOrder, "id" | "name" | "status"> {}
+interface IWorkOrderListItem extends Pick<WorkOrder, "id" | "name" | "status"> {}
 
 export default function WorkOrderList() {
   const [workOrders, setWorkOrders] = React.useState<IWorkOrderListItem[]>([]);

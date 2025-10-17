@@ -1,9 +1,9 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import request from "supertest";
 import { createApp } from "../../app";
-import { WorkOrder, WorkOrderStatus } from "./work-order.model";
 import { initLifeCycleHooks } from "../../test/spec-helper";
 import { WorkOrderService } from "./work-order.service";
+import { WorkOrder, WorkOrderStatus } from "@shared";
 
 describe("Work Orders", () => {
   const app = createApp();

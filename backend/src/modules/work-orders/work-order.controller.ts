@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { WorkOrderService } from "./work-order.service";
-import { WorkOrderStatus } from "./work-order.model";
+import { WorkOrderStatus } from "@shared";
 
 export class WorkOrderController {
   constructor(private workOrderService = new WorkOrderService()) {}

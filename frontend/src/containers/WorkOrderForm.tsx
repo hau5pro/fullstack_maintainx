@@ -1,8 +1,8 @@
 import React from "react";
 import fetchApi from "../utils/fetchApi";
-import { IUser } from "../typings";
 import Button from "../components/library/Button";
 import { useNavigate } from "react-router-dom";
+import { User } from "@shared";
 
 export default function WorkOrderForm() {
   const navigate = useNavigate();
@@ -14,7 +14,7 @@ export default function WorkOrderForm() {
     name: "",
     assigneeIds: [],
   });
-  const [users, setUsers] = React.useState<IUser[]>([]);
+  const [users, setUsers] = React.useState<User[]>([]);
 
   React.useEffect(() => {
     (async () => {
