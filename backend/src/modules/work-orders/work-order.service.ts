@@ -111,7 +111,7 @@ export class WorkOrderService {
     if (!id) throw new ValidationError("Work order ID is required");
 
     try {
-      const [workOrder] = await db.select<Pick<WorkOrder, "id" | "name" | "status">>(Tables.WorkOrders, { id });
+      const workOrder = await db.selectOne<Pick<WorkOrder, "id" | "name" | "status">>(Tables.WorkOrders, { id });
 
       if (!workOrder) throw new NotFoundError(`Work order ${id} not found`);
 

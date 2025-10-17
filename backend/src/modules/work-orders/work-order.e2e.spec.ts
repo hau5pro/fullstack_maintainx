@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import request from "supertest";
 import { createApp } from "../../app";
 import { WorkOrder, WorkOrderStatus } from "./work-order.model";
@@ -6,10 +6,10 @@ import { initLifeCycleHooks } from "../../test/spec-helper";
 import { WorkOrderService } from "./work-order.service";
 
 describe("Work Orders", () => {
-  describe("GET /api/workorders", () => {
-    const app = createApp();
-    initLifeCycleHooks();
+  const app = createApp();
+  initLifeCycleHooks();
 
+  describe("GET /api/workorders", () => {
     it("should return OPEN work orders first, then CLOSED, in chronological order", async () => {
       const res = await request(app).get("/api/workorders").expect(200);
 
@@ -83,6 +83,33 @@ describe("Work Orders", () => {
       expect(limit).toBeLessThanOrEqual(WorkOrderService.paginationMaximum);
       expect(Array.isArray(data)).toBe(true);
       expect(data.length).toBeLessThanOrEqual(WorkOrderService.paginationMaximum);
+    });
+  });
+
+  describe("GET /api/workorders/:id", () => {
+    it("should return a work order and its assignees", async () => {
+      const workOrderId = 3;
+      const res = await request(app).get(`/api/workorders/${workOrderId}`).expect(200);
+
+      const { workOrder } = res.body as { workOrder: WorkOrder };
+      expect(workOrder).toBeDefined();
+      expect(workOrder.id).toBe(workOrderId);
+      expect(workOrder.name).toBe("Walk Dog Morty around the block");
+      expect(workOrder.status).toBe(WorkOrderStatus.OPEN);
+      expect(Array.isArray(workOrder.assignees)).toBe(true);
+      expect(workOrder.assignees[0].id).toBe(1);
+    });
+
+    it("should return 404 if the work order does not exist", async () => {
+      const res = await request(app).get("/api/workorders/9999").expect(404);
+      expect(res.body).toHaveProperty("error");
+      expect(res.body.error).toMatch(/not found/i);
+    });
+
+    it("should return 400 if ID is invalid", async () => {
+      const res = await request(app).get("/api/workorders/abc").expect(400);
+      expect(res.body).toHaveProperty("error");
+      expect(res.body.error).toMatch(/required/i);
     });
   });
 });

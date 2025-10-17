@@ -13,7 +13,7 @@ export enum JoinType {
   Right = "RIGHT",
 }
 
-export interface CursorPaginationOptions {
+export interface QueryOptions {
   limit?: number;
   after?: Record<string, any>; // cursor key(s)
   orderBy?: string;
@@ -22,13 +22,13 @@ export interface CursorPaginationOptions {
 
 // Defining an ORM api because who wants to raw dog SQL
 export const db = {
-  async select<T = any>(table: string, where?: Where, options?: CursorPaginationOptions): Promise<T[]> {
+  async select<T = any>(table: string, where?: Where, options?: QueryOptions): Promise<T[]> {
     const dbo = await getConnection();
     const { clause, params } = buildWhere(where);
 
     const direction = options?.direction === SortOrder.Descending ? SortOrder.Descending : SortOrder.Ascending;
 
-    const limit =Number(options?.limit);
+    const limit = Number(options?.limit);
 
     let sql = `SELECT * FROM ${table} ${clause}`;
 
@@ -59,7 +59,13 @@ export const db = {
     sql += ` LIMIT ?`;
     params.push(limit);
 
+    //console.info(sql);
     return dbo.all<T[]>(sql, params);
+  },
+
+  async selectOne<T = any>(table: string, where?: Where, options?: QueryOptions): Promise<T | undefined> {
+    const results = await this.select<T>(table, where, { ...options, limit: 1 });
+    return results[0];
   },
 
   async insert(table: string, values: Values) {
@@ -117,6 +123,7 @@ export const db = {
       sql += ` ORDER BY ${opts.orderBy} ${direction}`;
     }
 
+    //console.info(sql);
     return dbo.all<T[]>(sql, params);
   },
 };
