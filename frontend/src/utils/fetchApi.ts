@@ -15,7 +15,7 @@ export class HTTPError extends Error {
   }
 }
 
-export default async function fetchApi({ endpoint = "/", method = "GET", data }: IFetchAPIParams = {}) {
+export default async function fetchApi<T = any>({ endpoint = "/", method = "GET", data }: IFetchAPIParams = {}) {
   try {
     const response = await fetch(`/api${endpoint}`, {
       method,
@@ -30,7 +30,7 @@ export default async function fetchApi({ endpoint = "/", method = "GET", data }:
       throw new HTTPError(response.status, response.statusText);
     }
 
-    return response.json();
+    return (await response.json()) as T;
   } catch (e) {
     if (!(e instanceof HTTPError)) {
       console.error("API Fetch error:", e);
