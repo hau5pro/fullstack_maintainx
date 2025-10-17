@@ -3,8 +3,11 @@ import { WorkOrder, WorkOrderStatus } from "./work-order.model";
 import { User } from "../users/user.model";
 import { ValidationError, NotFoundError, DatabaseError } from "../shared/errors";
 import { Tables } from "../../db/tables";
+import { PaginatedResult } from "../shared/types/pagination";
 
 export class WorkOrderService {
+  static readonly paginationMaximum = 20;
+
   async create(name: string): Promise<number> {
     if (!name?.trim()) throw new ValidationError("Work order name is required");
 
@@ -34,14 +37,70 @@ export class WorkOrderService {
     }
   }
 
-  async findAll(): Promise<WorkOrder[]> {
+  async findAll(limit = 20, after?: { statusRank: 0 | 1; id: number }): Promise<PaginatedResult<WorkOrder>> {
     try {
-      const workOrders = await db.select<WorkOrder>(
-        Tables.WorkOrders,
-        {},
-        { orderBy: "CASE WHEN status = 'OPEN' THEN 0 ELSE 1 END, id", direction: SortOrder.Ascending }
-      );
-      return workOrders;
+      limit = Math.min(limit, WorkOrderService.paginationMaximum);
+
+      let results: WorkOrder[] = [];
+
+      // Using a two-phase approach here since translating this composite cursor logic directly
+      // into the ORM layer would add unnecessary complexity for this project’s scope.
+      // While this may trigger a second query occasionally, the performance impact is negligible
+      // especially at large data scales (millions of rows).
+
+      // Phase 1: fetch OPENs
+      if (!after || after.statusRank === 0) {
+        const openFilter = after ? { status: WorkOrderStatus.OPEN, id: { $gt: after.id } } : { status: WorkOrderStatus.OPEN };
+
+        const open = await db.select<WorkOrder>(Tables.WorkOrders, openFilter, {
+          orderBy: "id",
+          direction: SortOrder.Ascending,
+          limit: limit + 1,
+        });
+
+        results = [...open];
+
+        // If still room left and fewer than limit results, fall through to CLOSEDs
+        if (results.length <= limit) {
+          const remaining = limit + 1 - results.length;
+          const closed = await db.select<WorkOrder>(
+            Tables.WorkOrders,
+            { status: WorkOrderStatus.CLOSED },
+            {
+              orderBy: "id",
+              direction: SortOrder.Ascending,
+              limit: remaining,
+            }
+          );
+          results.push(...closed);
+        }
+      }
+
+      // Phase 2: fetch CLOSEDs only
+      else if (after.statusRank === 1) {
+        const closed = await db.select<WorkOrder>(
+          Tables.WorkOrders,
+          { status: WorkOrderStatus.CLOSED, id: { $gt: after.id } },
+          {
+            orderBy: "id",
+            direction: SortOrder.Ascending,
+            limit: limit + 1,
+          }
+        );
+        results = closed;
+      }
+
+      const hasMore = results.length > limit;
+      const data = hasMore ? results.slice(0, limit) : results;
+
+      const nextCursor = hasMore
+        ? {
+            statusRank: data[data.length - 1].status === WorkOrderStatus.OPEN ? 0 : 1,
+            id: data[data.length - 1].id,
+          }
+        : undefined;
+
+      return { data, limit, hasMore, nextCursor };
     } catch (e) {
       console.error("WorkOrderService.findAll error:", e);
       throw new DatabaseError("Failed to fetch work orders");

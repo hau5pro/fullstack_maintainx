@@ -6,28 +6,58 @@ export type Values = Record<string, any>;
 export enum SortOrder {
   Ascending = "ASC",
   Descending = "DESC",
-};
+}
 export enum JoinType {
-  Left = 'LEFT',
-  Inner = 'INNER',
-  Right = 'RIGHT',
-};
+  Left = "LEFT",
+  Inner = "INNER",
+  Right = "RIGHT",
+}
+
+export interface CursorPaginationOptions {
+  limit?: number;
+  after?: Record<string, any>; // cursor key(s)
+  orderBy?: string;
+  direction?: SortOrder;
+}
 
 // Defining an ORM api because who wants to raw dog SQL
 export const db = {
-  async select<T = any>(
-    table: string,
-    where?: Where,
-    options?: { orderBy?: string; direction?: SortOrder }
-  ): Promise<T[]> {
+  async select<T = any>(table: string, where?: Where, options?: CursorPaginationOptions): Promise<T[]> {
     const dbo = await getConnection();
     const { clause, params } = buildWhere(where);
 
+    const direction = options?.direction === SortOrder.Descending ? SortOrder.Descending : SortOrder.Ascending;
+
+    const limit =Number(options?.limit);
+
     let sql = `SELECT * FROM ${table} ${clause}`;
+
+    // Handle cursor filtering
+    if (options?.after) {
+      const fields = Object.keys(options.after);
+      const values = Object.values(options.after);
+
+      sql += clause ? " AND (" : " WHERE (";
+
+      // Builds e.g. (a > ?) OR (a = ? AND b > ?)
+      const parts: string[] = [];
+      for (let i = 0; i < fields.length; i++) {
+        const equalPrefix = fields
+          .slice(0, i)
+          .map((f) => `${f} = ?`)
+          .join(" AND ");
+        parts.push(`${equalPrefix ? `${equalPrefix} AND ` : ""}${fields[i]} > ?`);
+      }
+      sql += parts.join(" OR ") + ")";
+      params.push(...values.flatMap((v) => new Array(fields.length).fill(v)));
+    }
+
     if (options?.orderBy) {
-      const direction = options.direction === SortOrder.Descending ? SortOrder.Descending : SortOrder.Ascending;
       sql += ` ORDER BY ${options.orderBy} ${direction}`;
     }
+
+    sql += ` LIMIT ?`;
+    params.push(limit);
 
     return dbo.all<T[]>(sql, params);
   },

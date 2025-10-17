@@ -2,12 +2,19 @@ import { Request, Response } from "express";
 import { UserService } from "./user.service";
 
 export class UserController {
-
   constructor(private userService = new UserService()) {}
 
-  async list(_: Request, res: Response) {
-    const users = await this.userService.findAll();
+  async list(req: Request, res: Response) {
+    // NOTE:
+    // In a production environment, request query and body parameters should be
+    // validated using a proper schema or validation layer before use.
+    // This implementation performs only minimal manual parsing to comply with
+    // the assignment restriction against adding extra dependencies.
+    const limit = Number(req.query.limit) || 20;
+    const afterId = req.query.afterId ? Number(req.query.afterId) : undefined;
 
-    res.json({ users });
+    const result = await this.userService.findAll(limit, afterId);
+
+    res.json(result);
   }
 }
