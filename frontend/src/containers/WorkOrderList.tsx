@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import Loading from "../components/library/Loading";
 import fetchApi from "../utils/fetchApi";
-import { WorkOrder } from "@shared";
+import { PaginatedResult, WorkOrder } from "@shared";
 
 interface IWorkOrderListItem extends Pick<WorkOrder, "id" | "name" | "status"> {}
 
@@ -11,7 +11,7 @@ export default function WorkOrderList() {
 
   React.useEffect(() => {
     (async () => {
-      const { workOrders } = await fetchApi({ endpoint: "/workorders" });
+      const { data: workOrders } = await fetchApi<PaginatedResult<WorkOrder>>({ endpoint: "/workorders" });
       setWorkOrders(workOrders);
     })();
   }, []);
