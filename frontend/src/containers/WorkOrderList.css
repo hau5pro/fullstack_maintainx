@@ -12,6 +12,18 @@ th {
   background-color: var(--color-primary-darker);
 }
 
+tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+tr:nth-child(odd) {
+  background-color: transparent;
+}
+
+tr:hover a {
+  color: var(--color-primary);
+}
+
 .work-order-list-name {
   width: 70%;
 }
@@ -23,4 +35,13 @@ th {
 .create-new-link {
   font-size: 0.9em;
   text-decoration: none;
+}
+
+.clickable-row {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.clickable-row:hover {
+  background-color: rgba(255, 255, 255, 0.08);
 }

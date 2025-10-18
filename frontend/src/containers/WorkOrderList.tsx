@@ -1,8 +1,8 @@
 import './WorkOrderList.css';
 
+import { Link, useNavigate } from "react-router-dom";
 import { PaginatedResult, WorkOrder } from "@shared";
 
-import { Link } from "react-router-dom";
 import Loading from "../components/library/Loading";
 import React from "react";
 import fetchApi from "../utils/fetchApi";
@@ -11,6 +11,7 @@ interface IWorkOrderListItem extends Pick<WorkOrder, "id" | "name" | "status"> {
 
 export default function WorkOrderList() {
   const [workOrders, setWorkOrders] = React.useState<IWorkOrderListItem[]>([]);
+  const navigate = useNavigate();
 
   React.useEffect(() => {
     (async () => {
@@ -40,7 +41,7 @@ export default function WorkOrderList() {
         <tbody>
           {workOrders.length ? (
             workOrders.map(({ id, name, status }) => (
-              <tr key={id}>
+              <tr key={id} className="clickable-row" onClick={() => navigate(`/workorders/${id}`)}>
                 <td>
                   <Link to={`/workorders/${id}`}>{name}</Link>
                 </td>
