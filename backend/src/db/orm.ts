@@ -43,12 +43,12 @@ interface DeleteQuery extends BaseQuery {}
 
 interface JoinQuery {
   base: string;
-  join: {
+  joins: {
     table: string;
     alias?: string;
     on: string;
     type?: JoinType;
-  };
+  }[];
   columns?: string;
   where?: Where;
   whereRaw?: string;
@@ -56,6 +56,8 @@ interface JoinQuery {
   orderBy?: string;
   orderByRaw?: string;
   direction?: SortOrder;
+  limit?: number;
+  after?: Record<string, any>;
 }
 
 /* ORM API */
@@ -64,10 +66,7 @@ export const db = {
     const dbo = await getConnection();
     const { clause, params } = buildWhere(opts.where);
 
-    const direction =
-      opts.direction === SortOrder.Descending
-        ? SortOrder.Descending
-        : SortOrder.Ascending;
+    const direction = opts.direction === SortOrder.Descending ? SortOrder.Descending : SortOrder.Ascending;
 
     const sqlParams: any[] = [...params, ...(opts.params ?? [])];
     const limit = Number(opts.limit) || 0;
@@ -144,30 +143,57 @@ export const db = {
     const { clause, params } = buildWhere(opts.where);
     const sqlParams: any[] = [...params, ...(opts.params ?? [])];
 
-    const joinType = opts.join.type ?? JoinType.Inner;
-    const alias = opts.join.alias ? ` ${opts.join.alias}` : "";
     const columns = opts.columns ?? "*";
 
+    // Build all JOIN clauses
+    const joinClauses = opts.joins
+      .map((j) => {
+        const type = j.type ?? JoinType.Inner;
+        const alias = j.alias ? ` ${j.alias}` : "";
+        return `${type} JOIN ${j.table}${alias} ON ${j.on}`;
+      })
+      .join("\n");
+
     let sql = `
-      SELECT ${columns}
-      FROM ${opts.base}
-      ${joinType} JOIN ${opts.join.table}${alias}
-        ON ${opts.join.on}
-      ${clause}
-    `;
+    SELECT ${columns}
+    FROM ${opts.base}
+    ${joinClauses}
+    ${clause}
+  `;
 
     if (opts.whereRaw) {
       sql += clause ? ` AND (${opts.whereRaw})` : ` WHERE (${opts.whereRaw})`;
     }
 
+    // Handle cursor pagination
+    if (opts.after) {
+      const fields = Object.keys(opts.after);
+      const values = Object.values(opts.after);
+      sql += opts.whereRaw || clause ? " AND (" : " WHERE (";
+
+      const parts: string[] = [];
+      for (let i = 0; i < fields.length; i++) {
+        const equalPrefix = fields
+          .slice(0, i)
+          .map((f) => `${f} = ?`)
+          .join(" AND ");
+        parts.push(`${equalPrefix ? `${equalPrefix} AND ` : ""}${fields[i]} > ?`);
+      }
+
+      sql += parts.join(" OR ") + ")";
+      sqlParams.push(...values.flatMap((v) => new Array(fields.length).fill(v)));
+    }
+
     if (opts.orderByRaw) {
       sql += ` ORDER BY ${opts.orderByRaw}`;
     } else if (opts.orderBy) {
-      const direction =
-        opts.direction === SortOrder.Descending
-          ? SortOrder.Descending
-          : SortOrder.Ascending;
+      const direction = opts.direction === SortOrder.Descending ? SortOrder.Descending : SortOrder.Ascending;
       sql += ` ORDER BY ${opts.orderBy} ${direction}`;
+    }
+
+    if (opts.limit) {
+      sql += ` LIMIT ?`;
+      sqlParams.push(opts.limit);
     }
 
     // console.info(sql);
@@ -178,11 +204,9 @@ export const db = {
 /* Helpers */
 
 function buildWhere(where?: Where) {
-  if (!where || Object.keys(where).length === 0)
-    return { clause: "", params: [] };
+  if (!where || Object.keys(where).length === 0) return { clause: "", params: [] };
   const entries = Object.entries(where);
-  const clause =
-    "WHERE " + entries.map(([k]) => `${k} = ?`).join(" AND ");
+  const clause = "WHERE " + entries.map(([k]) => `${k} = ?`).join(" AND ");
   const params = entries.map(([, v]) => v);
   return { clause, params };
 }

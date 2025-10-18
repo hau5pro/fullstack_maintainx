@@ -74,12 +74,14 @@ export class WorkOrderService {
 
       const assignees = await db.join<User>({
         base,
-        join: {
-          table: Tables.Users,
-          alias: "u",
-          on: `u.id = ${base}.user_id`,
-          type: JoinType.Left,
-        },
+        joins: [
+          {
+            table: Tables.Users,
+            alias: "u",
+            on: `u.id = ${base}.user_id`,
+            type: JoinType.Left,
+          },
+        ],
         columns: "u.*",
         where: { [`${base}.work_order_id`]: id },
       });
