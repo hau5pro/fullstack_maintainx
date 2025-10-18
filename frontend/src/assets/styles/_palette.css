@@ -1,0 +1,15 @@
+:root {
+  --color-text: #ffffff;
+  --color-primary: #63a5df;
+  --color-secondary: #FFB347;
+
+  --color-white: #F9FAFB;
+  --color-black: #1A1A1A;
+
+  --color-success: #4ADE80;
+  --color-warning: #FACC15;
+  --color-error: #F87171;
+
+  --color-gradient-from: #001E40;
+  --color-gradient-to: #1E476C;
+}

@@ -1,64 +1,62 @@
 .app {
-  background-color: #1887fc;
+  background-color: var(--color-gradient-from);
+  background: linear-gradient(to bottom right, var(--color-gradient-from), var(--color-gradient-to));
   min-height: 100vh;
   display: flex;
-  flex-direction: column;
-  align-items: center;
   font-size: 2rem;
-  color: white;
+  color: var(--color-text);
   text-align: center;
-  padding-top: 50px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
 }
 
-.app-logo {
-  animation: app-logo-scale infinite alternate 2s ease-in-out;
-  height: 10vmin;
-  pointer-events: none;
+.app-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+  border-bottom: none;
+
+  @media (max-width: 768px) {
+    flex-direction: row;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    border-right: none;
+  }
 }
 
 .app-body {
-  margin-top: 10px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
   font-size: 0.8em;
-  width: 450px;
-}
-
-.nav-menu {
-  margin-top: 30px;
-  list-style-type: none;
-}
-
-.nav-menu li {
-  display: inline-block;
-  padding: 8px;
-}
-
-.nav-menu-active-link {
-  font-weight: bold;
-  text-decoration: none;
-}
-
-.nav-menu-active-link:hover {
-  color: white;
 }
 
 a {
-  color: white;
+  text-decoration: none;
+  color: var(--color-text);
 }
 
 a:hover {
-  color: lightskyblue;
+  color: var(--color-primary);
 }
 
-@keyframes app-logo-scale {
-  from {
-    transform: scale(0.5);
-  }
-
-  to {
-    transform: scale(1.5);
-  }
+.glass {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
 }
 
+.glass-dark {
+  background: rgba(17, 25, 40, 0.35);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+}
+
+/* TODO */
 .option-row {
   margin-bottom: 20px;
   text-align: right;

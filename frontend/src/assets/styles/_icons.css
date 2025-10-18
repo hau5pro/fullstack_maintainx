@@ -1,0 +1,23 @@
+.icon {
+  display: inline-block;
+  width: 1.35rem;
+  height: 1.35rem;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  -webkit-mask-position: center;
+  background-color: currentColor; 
+}
+
+.icon-home {
+  mask-image: url('src/assets/icons/home.svg');
+  -webkit-mask-image: url('src/assets/icons/home.svg');
+}
+
+.icon-task {
+  mask-image: url('src/asssets/icons/task.svg');
+  -webkit-mask-image: url('src/assets/icons/task.svg');
+}
+

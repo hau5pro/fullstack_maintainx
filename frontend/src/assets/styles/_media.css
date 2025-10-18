@@ -1,0 +1,9 @@
+/* Aware that these don't work with media queries but would want 
+ * some similar breakpoint functionality with post-css tools */
+:root {
+  --xs: 375px;
+  --sm: 640px;
+  --md: 768px;
+  --lg: 1024px;
+  --xl: 1280px;
+}
