@@ -55,7 +55,7 @@ export default function WorkOrderForm() {
 
   return (
     <div className="work-order-create">
-      <h2>Create Work Order</h2>
+      <h2>Add Work Order</h2>
       <form onSubmit={handleCreate}>
         <div className="form-input">
           <label>Name</label>
