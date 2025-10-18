@@ -11,13 +11,52 @@
   background-color: currentColor; 
 }
 
+.icon-add {
+  mask-image: url('src/assets/icons/add.svg');
+  -webkit-mask-image: url('src/assets/icons/add.svg');
+}
+
+.icon-back {
+  mask-image: url('src/assets/icons/arrow_back.svg');
+  -webkit-mask-image: url('src/assets/icons/arrow_back.svg');
+}
+
+.icon-close {
+  mask-image: url('src/assets/icons/close.svg');
+  -webkit-mask-image: url('src/assets/icons/close.svg');
+}
+
+.icon-delete {
+  mask-image: url('src/assets/icons/delete.svg');
+  -webkit-mask-image: url('src/assets/icons/delete.svg');
+}
+
+.icon-error {
+  mask-image: url('src/assets/icons/error.svg');
+  -webkit-mask-image: url('src/assets/icons/error.svg');
+}
+
 .icon-home {
   mask-image: url('src/assets/icons/home.svg');
   -webkit-mask-image: url('src/assets/icons/home.svg');
+}
+
+.icon-info {
+  mask-image: url('src/assets/icons/info.svg');
+  -webkit-mask-image: url('src/assets/icons/info.svg');
+}
+
+.icon-search {
+  mask-image: url('src/assets/icons/search.svg');
+  -webkit-mask-image: url('src/assets/icons/search.svg');
+}
+
+.icon-success {
+  mask-image: url('src/assets/icons/success.svg');
+  -webkit-mask-image: url('src/assets/icons/success.svg');
 }
 
 .icon-task {
   mask-image: url('src/asssets/icons/task.svg');
   -webkit-mask-image: url('src/assets/icons/task.svg');
 }
-
