@@ -8,6 +8,41 @@
   background-color: rgba(255, 255, 255, 0.1);
 }
 
+/* Tooltip base */
 .work-order-assignee-tooltip {
   display: none;
+  position: absolute;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(0, 0, 0, 0.85);
+  color: var(--color-white);
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.3rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 10;
+  visibility: hidden;
+  opacity: 0;
+  transition: all 0.3s ease-in-out;
+}
+
+/* Small arrow */
+.work-order-assignee-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px;
+  border-style: solid;
+  border-color: rgba(0, 0, 0, 0.85) transparent transparent transparent;
+}
+
+/* Show tooltip on hover */
+.work-order-assignee:hover .work-order-assignee-tooltip {
+  display: block;
+  visibility: visible;
+  opacity: 1;
 }
