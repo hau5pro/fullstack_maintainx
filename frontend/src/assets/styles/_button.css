@@ -17,6 +17,20 @@ button:hover, .button:hover {
   background-color: var(--color-primary);
 }
 
+button:disabled,
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.5);
+}
+
+button:disabled:hover,
+.button:disabled:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
 .button-action {
   border: none;
 }
