@@ -6,10 +6,17 @@
 table {
   border-collapse: collapse;
   width: 100%;
+  text-align: start;
 }
 
 th {
+  text-align: start;
+  padding: 0 0.5rem;
   background-color: var(--color-primary-darker);
+}
+
+tr td {
+  padding: 0 0.5rem;
 }
 
 tr:nth-child(even) {

@@ -16,3 +16,8 @@ button:hover, .button:hover {
   color: var(--color-white);
   background-color: var(--color-primary);
 }
+
+.button-action {
+  border: none;
+  border-radius: 5rem;
+}

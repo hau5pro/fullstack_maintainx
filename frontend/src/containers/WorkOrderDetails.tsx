@@ -1,4 +1,4 @@
-import './WorkOrderDetails.css';
+import "./WorkOrderDetails.css";
 
 import fetchApi, { HTTPError } from "../utils/fetchApi";
 import { useNavigate, useParams } from "react-router-dom";
@@ -50,28 +50,33 @@ export default function WorkOrderDetails(props: IProps) {
 
   return (
     <div className="work-order-details">
-      <h2>{workOrder.name}</h2>
-      <p>
-        <strong>Status:</strong> {workOrder.status}
-      </p>
-      <div>
-        <strong>Assignees:</strong>{" "}
-        {workOrder.assignees.length ? (
-          <div>
-            <ul>
-              {workOrder.assignees.map((assignee, index) => (
-                <li key={index}>
-                  <WorkOrderAssignee user={assignee} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <em>None</em>
-        )}
+      <div className="work-order-header">
+        <button className="button-action" onClick={() => navigate("/workorders")}>
+          <span className="icon icon-back"></span>
+        </button>
+        <h2>{workOrder.name}</h2>
+        <div></div>
       </div>
-      <div className="work-order-button-row">
-        <button>Close</button>
+
+      <div className="work-order-content">
+        <div>
+          <p className="label">Status</p>
+          <p>{workOrder.status}</p>
+        </div>
+        <div className="work-order-assignees">
+          <p className="label">Assignees</p>
+          {workOrder.assignees.length ? (
+            <div>
+              {workOrder.assignees.map((assignee, index) => (
+                <div key={index}>
+                  <WorkOrderAssignee user={assignee} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <em>None</em>
+          )}
+        </div>
       </div>
     </div>
   );

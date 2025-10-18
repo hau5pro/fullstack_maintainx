@@ -26,6 +26,7 @@ export default function WorkOrderList() {
 
   return (
     <>
+      <h2>Work Orders</h2>
       <div className="option-row">
         <Link to="/workorders/create" className="button create-new-link">
           <span className="icon icon-add"></span> Add

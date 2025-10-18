@@ -1,4 +1,4 @@
-import './WorkOrderForm.css';
+import "./WorkOrderForm.css";
 
 import Button from "../components/library/Button";
 import React from "react";
@@ -55,27 +55,23 @@ export default function WorkOrderForm() {
 
   return (
     <div className="work-order-create">
+      <h2>Create Work Order</h2>
       <form onSubmit={handleCreate}>
-        <p>
-          <label>
-            Name
-            <br />
-            <input autoFocus className="name-input" value={form.name} onChange={handleUpdateName} />
-          </label>
-        </p>
-        <p>
-          <label>
-            Assignees
-            <br />
-            <select multiple size={5} value={form.assigneeIds.map(String)} onChange={handleUpdateAssignees}>
-              {users.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </p>
+        <div className="form-input">
+          <label>Name</label>
+          <input autoFocus className="name-input" value={form.name} onChange={handleUpdateName} />
+        </div>
+        <div className="form-input">
+          <label>Assignees</label>
+          <select multiple size={5} value={form.assigneeIds.map(String)} onChange={handleUpdateAssignees}>
+            {users.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
         <div className="work-order-button-row">
           <Button type="submit">Create</Button>
         </div>

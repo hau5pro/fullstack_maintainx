@@ -3,6 +3,8 @@
 @import './assets/styles/_icons.css';
 @import './assets/styles/_media.css';
 @import './assets/styles/_button.css';
+@import './assets/styles/_input.css';
+@import './assets/styles/_scrollbar.css';
 
 body {
   margin: 0;

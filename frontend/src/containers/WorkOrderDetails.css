@@ -1,7 +1,26 @@
 .work-order-details {
+  display: flex;
+  flex-direction: column;
   text-align: left;
 }
 
-.work-order-button-row {
-  text-align: right;
+.work-order-header {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.work-order-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  align-items: center;
+  text-align: center;
+  margin: 2rem;
+}
+
+.work-order-content .label {
+  text-transform: uppercase;
+  font-size: 1rem;
+  color: var(--color-primary);
 }
