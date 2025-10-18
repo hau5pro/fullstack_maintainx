@@ -1,6 +1,7 @@
-import { User } from "@shared";
-import React from "react";
+import './WorkOrderAssignee.css';
 
+import React from "react";
+import { User } from "@shared";
 
 interface IProps {
   user: User;

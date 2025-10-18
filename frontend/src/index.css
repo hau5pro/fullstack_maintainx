@@ -2,6 +2,7 @@
 @import './assets/styles/_palette.css';
 @import './assets/styles/_icons.css';
 @import './assets/styles/_media.css';
+@import './assets/styles/_button.css';
 
 body {
   margin: 0;

@@ -1,8 +1,11 @@
-import React from "react";
+import './WorkOrderList.css';
+
+import { PaginatedResult, WorkOrder } from "@shared";
+
 import { Link } from "react-router-dom";
 import Loading from "../components/library/Loading";
+import React from "react";
 import fetchApi from "../utils/fetchApi";
-import { PaginatedResult, WorkOrder } from "@shared";
 
 interface IWorkOrderListItem extends Pick<WorkOrder, "id" | "name" | "status"> {}
 
@@ -23,8 +26,8 @@ export default function WorkOrderList() {
   return (
     <>
       <div className="option-row">
-        <Link to="/workorders/create" className="create-new-link">
-          Create New
+        <Link to="/workorders/create" className="button create-new-link">
+          <span className="icon icon-add"></span> Add
         </Link>
       </div>
       <table>

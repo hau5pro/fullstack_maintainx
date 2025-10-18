@@ -5,7 +5,7 @@ import logo from "../assets/logo.svg";
 
 export default function NavMenu() {
   return (
-    <nav className="app-nav">
+    <nav className="app-nav glass-dark">
       <img src={logo} className="app-logo" alt="logo" />
       <ul className="nav-menu">
         <li>

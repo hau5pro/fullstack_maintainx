@@ -1,0 +1,26 @@
+.option-row {
+  margin-bottom: 20px;
+  text-align: right;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th {
+  background-color: var(--color-primary-darker);
+}
+
+.work-order-list-name {
+  width: 70%;
+}
+
+.empty-list {
+  font-style: italic;
+}
+
+.create-new-link {
+  font-size: 0.9em;
+  text-decoration: none;
+}

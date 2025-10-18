@@ -1,10 +1,12 @@
-import React from "react";
-import Loading from "../components/library/Loading";
-import WorkOrderAssignee from "../components/WorkOrderAssignee";
-import fetchApi, { HTTPError } from "../utils/fetchApi";
+import './WorkOrderDetails.css';
 
+import fetchApi, { HTTPError } from "../utils/fetchApi";
 import { useNavigate, useParams } from "react-router-dom";
+
+import Loading from "../components/library/Loading";
+import React from "react";
 import { WorkOrder } from "@shared";
+import WorkOrderAssignee from "../components/WorkOrderAssignee";
 
 type IWorkOrdetailsParams = {
   id: string;

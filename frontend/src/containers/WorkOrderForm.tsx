@@ -1,8 +1,10 @@
-import React from "react";
-import fetchApi from "../utils/fetchApi";
+import './WorkOrderForm.css';
+
 import Button from "../components/library/Button";
-import { useNavigate } from "react-router-dom";
+import React from "react";
 import { User } from "@shared";
+import fetchApi from "../utils/fetchApi";
+import { useNavigate } from "react-router-dom";
 
 export default function WorkOrderForm() {
   const navigate = useNavigate();
@@ -18,7 +20,7 @@ export default function WorkOrderForm() {
 
   React.useEffect(() => {
     (async () => {
-      const { users } = await fetchApi({ endpoint: "/users" });
+      const { data: users } = await fetchApi({ endpoint: "/users" });
       setUsers(users);
     })();
   }, []);
