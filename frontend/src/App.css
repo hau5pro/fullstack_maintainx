@@ -1,11 +1,18 @@
-.app {
-  background-color: var(--color-gradient-from);
+body {
+  --border: 1px solid rgba(255, 255, 255, 0.25);
   background: linear-gradient(to bottom right, var(--color-gradient-from), var(--color-gradient-to));
+}
+
+.app {
   min-height: 100vh;
+  max-width: var(--xl);
+  margin: 0 auto;
   display: flex;
   font-size: 2rem;
   color: var(--color-text);
   text-align: center;
+  border-right: var(--border);
+  border-left: var(--border);
 
   @media (max-width: 768px) {
     flex-direction: column;
@@ -17,12 +24,11 @@
   flex-direction: column;
   gap: 1rem;
   padding: 1rem;
-  border-right: 1px solid rgba(255, 255, 255, 0.25);
+  border-right: var(--border);
   border-bottom: none;
 
   @media (max-width: 768px) {
-    flex-direction: row;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    border-bottom: var(--border);
     border-right: none;
   }
 }

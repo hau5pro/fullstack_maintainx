@@ -2,6 +2,7 @@
   max-width: 155px;
   pointer-events: none;
   object-fit: contain;
+  margin: auto;
 }
 
 .nav-menu {
@@ -16,7 +17,7 @@
   @media (max-width: 768px) {
     flex: 1;
     flex-direction: row;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 1rem;
   }
 }
