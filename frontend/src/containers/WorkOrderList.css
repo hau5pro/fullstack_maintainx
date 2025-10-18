@@ -56,3 +56,9 @@ tr:hover a {
 .work-order-status {
   margin: 0.7rem 0;
 }
+
+.submit-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}

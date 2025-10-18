@@ -1,6 +1,7 @@
 import "./WorkOrderForm.css";
 
 import Button from "../components/library/Button";
+import Loading from "../components/library/Loading";
 import React from "react";
 import { User } from "@shared";
 import fetchApi from "../utils/fetchApi";
@@ -112,11 +113,13 @@ export default function WorkOrderForm() {
         </div>
         <div className="work-order-button-row">
           <Button disabled={buttonDisabled} type="submit">
-            Create
+            <div className="submit-button">
+              {buttonDisabled && <Loading></Loading>}
+              Create
+            </div>
           </Button>
           {errors.create && <span className="error">{errors.create}</span>}
         </div>
-        
       </form>
     </div>
   );
