@@ -42,9 +42,9 @@ The setup comes with an home page with basic styling and an example frontend pag
 - ✅ We provide a `/workorders/:id` page with details of a given work order: its name, its status, a list of its assignees and a button showing its current status.
   - ✅ _Add a small tooltip (written in CSS) such that when hovering an assignee's name, the tooltip shows their email address._
   - ✅ _Modify the button so that clicking on it toggles the open/close status of that work order._
-- We provide a `/workorders/create` page where it's possible to create new work orders. There is a form where you can enter a name and select some assignees for the work order you want to create.
-  - _Ensure that Work Orders always have a name._
-  - _Ensure that Work Orders can have 0 or more assignees._
+- ✅ We provide a `/workorders/create` page where it's possible to create new work orders. There is a form where you can enter a name and select some assignees for the work order you want to create.
+  - ✅  _Ensure that Work Orders always have a name._
+  - ✅  _Ensure that Work Orders can have 0 or more assignees._
   - _This endpoint is known to be unstable and slow, ensure the user has relevant feedback in both circumstances._
   - _Make it more obvious when the submit button is disabled, using CSS._
 - _Implement a new page /productivity that lists users that aren't assigned to an OPEN work order._

@@ -16,6 +16,13 @@ export default function WorkOrderForm() {
     name: "",
     assigneeIds: [],
   });
+  const [errors, setErrors] = React.useState<{
+    name: string;
+    assignee: string;
+  }>({
+    name: "",
+    assignee: "",
+  });
   const [users, setUsers] = React.useState<User[]>([]);
 
   React.useEffect(() => {
@@ -27,6 +34,24 @@ export default function WorkOrderForm() {
 
   const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    // Would prefer to use a validation library for this but this will do.
+    let hasError = false;
+    const newErrors = { name: "", assignee: "" };
+    
+    if (form.name.trim().length < 1) {
+      newErrors.name = "Name is required.";
+      hasError = true;
+    }
+
+    if (form.assigneeIds.length < 0) {
+      newErrors.assignee = "0 or more assignees are required.";
+      hasError = true;
+    }
+
+    setErrors(newErrors);
+    if (hasError) return;
+
     const { id } = await fetchApi({
       endpoint: `/workorders`,
       method: "POST",
@@ -60,6 +85,7 @@ export default function WorkOrderForm() {
         <div className="form-input">
           <label>Name</label>
           <input autoFocus className="name-input" value={form.name} onChange={handleUpdateName} />
+          {errors.name && <span className="error">{errors.name}</span>}
         </div>
         <div className="form-input">
           <label>Assignees</label>
@@ -70,6 +96,7 @@ export default function WorkOrderForm() {
               </option>
             ))}
           </select>
+          {errors.assignee && <span className="error">{errors.assignee}</span>}
         </div>
 
         <div className="work-order-button-row">

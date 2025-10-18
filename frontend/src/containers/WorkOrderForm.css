@@ -30,3 +30,8 @@ label {
   font-size: 1rem;
   color: var(--color-primary);
 }
+
+.error {
+  font-size: 0.7rem;
+  color: var(--color-error);
+}
