@@ -7,39 +7,83 @@ export enum SortOrder {
   Ascending = "ASC",
   Descending = "DESC",
 }
+
 export enum JoinType {
   Left = "LEFT",
   Inner = "INNER",
   Right = "RIGHT",
 }
 
-export interface QueryOptions {
-  limit?: number;
-  after?: Record<string, any>; // cursor key(s)
+/* Query Interfaces */
+interface BaseQuery {
+  table: string;
+  where?: Where;
+  whereRaw?: string;
+  params?: any[];
+}
+
+interface SelectQuery extends BaseQuery {
+  columns?: string;
   orderBy?: string;
+  orderByRaw?: string;
+  direction?: SortOrder;
+  limit?: number;
+  after?: Record<string, any>;
+}
+
+interface InsertQuery extends BaseQuery {
+  values: Values;
+}
+
+interface UpdateQuery extends BaseQuery {
+  values: Values;
+}
+
+interface DeleteQuery extends BaseQuery {}
+
+interface JoinQuery {
+  base: string;
+  join: {
+    table: string;
+    alias?: string;
+    on: string;
+    type?: JoinType;
+  };
+  columns?: string;
+  where?: Where;
+  whereRaw?: string;
+  params?: any[];
+  orderBy?: string;
+  orderByRaw?: string;
   direction?: SortOrder;
 }
 
-// Defining an ORM api because who wants to raw dog SQL
+/* ORM API */
 export const db = {
-  async select<T = any>(table: string, where?: Where, options?: QueryOptions): Promise<T[]> {
+  async select<T = any>(opts: SelectQuery): Promise<T[]> {
     const dbo = await getConnection();
-    const { clause, params } = buildWhere(where);
+    const { clause, params } = buildWhere(opts.where);
 
-    const direction = options?.direction === SortOrder.Descending ? SortOrder.Descending : SortOrder.Ascending;
+    const direction =
+      opts.direction === SortOrder.Descending
+        ? SortOrder.Descending
+        : SortOrder.Ascending;
 
-    const limit = Number(options?.limit);
+    const sqlParams: any[] = [...params, ...(opts.params ?? [])];
+    const limit = Number(opts.limit) || 0;
 
-    let sql = `SELECT * FROM ${table} ${clause}`;
+    let sql = `SELECT ${opts.columns ?? "*"} FROM ${opts.table} ${clause}`;
 
-    // Handle cursor filtering
-    if (options?.after) {
-      const fields = Object.keys(options.after);
-      const values = Object.values(options.after);
+    if (opts.whereRaw) {
+      sql += clause ? ` AND (${opts.whereRaw})` : ` WHERE (${opts.whereRaw})`;
+    }
 
-      sql += clause ? " AND (" : " WHERE (";
+    // Cursor pagination
+    if (opts.after) {
+      const fields = Object.keys(opts.after);
+      const values = Object.values(opts.after);
+      sql += clause || opts.whereRaw ? " AND (" : " WHERE (";
 
-      // Builds e.g. (a > ?) OR (a = ? AND b > ?)
       const parts: string[] = [];
       for (let i = 0; i < fields.length; i++) {
         const equalPrefix = fields
@@ -48,90 +92,97 @@ export const db = {
           .join(" AND ");
         parts.push(`${equalPrefix ? `${equalPrefix} AND ` : ""}${fields[i]} > ?`);
       }
+
       sql += parts.join(" OR ") + ")";
-      params.push(...values.flatMap((v) => new Array(fields.length).fill(v)));
+      sqlParams.push(...values.flatMap((v) => new Array(fields.length).fill(v)));
     }
 
-    if (options?.orderBy) {
-      sql += ` ORDER BY ${options.orderBy} ${direction}`;
+    if (opts.orderByRaw) {
+      sql += ` ORDER BY ${opts.orderByRaw}`;
+    } else if (opts.orderBy) {
+      sql += ` ORDER BY ${opts.orderBy} ${direction}`;
     }
 
-    sql += ` LIMIT ?`;
-    params.push(limit);
+    if (limit > 0) {
+      sql += ` LIMIT ?`;
+      sqlParams.push(limit);
+    }
 
-    //console.info(sql);
-    return dbo.all<T[]>(sql, params);
+    // console.info(sql);
+    return dbo.all<T[]>(sql, sqlParams);
   },
 
-  async selectOne<T = any>(table: string, where?: Where, options?: QueryOptions): Promise<T | undefined> {
-    const results = await this.select<T>(table, where, { ...options, limit: 1 });
+  async selectOne<T = any>(opts: SelectQuery): Promise<T | undefined> {
+    const results = await this.select<T>({ ...opts, limit: 1 });
     return results[0];
   },
 
-  async insert(table: string, values: Values) {
+  async insert(opts: InsertQuery) {
     const dbo = await getConnection();
-    const { cols, placeholders, params } = buildInsert(values);
-    const sql = `INSERT INTO ${table} ${cols} VALUES ${placeholders}`;
+    const { cols, placeholders, params } = buildInsert(opts.values);
+    const sql = `INSERT INTO ${opts.table} ${cols} VALUES ${placeholders}`;
     return dbo.run(sql, params);
   },
 
-  async update(table: string, values: Values, where: Where) {
+  async update(opts: UpdateQuery) {
     const dbo = await getConnection();
-    const set = buildUpdate(values);
-    const cond = buildWhere(where);
-    const sql = `UPDATE ${table} SET ${set.clause} ${cond.clause}`;
+    const set = buildUpdate(opts.values);
+    const cond = buildWhere(opts.where);
+    const sql = `UPDATE ${opts.table} SET ${set.clause} ${cond.clause}`;
     return dbo.run(sql, [...set.params, ...cond.params]);
   },
 
-  async delete(table: string, where: Where) {
+  async delete(opts: DeleteQuery) {
     const dbo = await getConnection();
-    const { clause, params } = buildWhere(where);
-    const sql = `DELETE FROM ${table} ${clause}`;
+    const { clause, params } = buildWhere(opts.where);
+    const sql = `DELETE FROM ${opts.table} ${clause}`;
     return dbo.run(sql, params);
   },
 
-  async join<T = any>(opts: {
-    base: string;
-    join: {
-      table: string;
-      alias?: string;
-      on: string;
-      type?: JoinType;
-    };
-    columns?: string; // default: "*"
-    where?: Where;
-    orderBy?: string;
-    direction?: SortOrder;
-  }): Promise<T[]> {
+  async join<T = any>(opts: JoinQuery): Promise<T[]> {
     const dbo = await getConnection();
     const { clause, params } = buildWhere(opts.where);
+    const sqlParams: any[] = [...params, ...(opts.params ?? [])];
 
     const joinType = opts.join.type ?? JoinType.Inner;
     const alias = opts.join.alias ? ` ${opts.join.alias}` : "";
     const columns = opts.columns ?? "*";
 
     let sql = `
-    SELECT ${columns}
-    FROM ${opts.base}
-    ${joinType} JOIN ${opts.join.table}${alias}
-      ON ${opts.join.on}
-    ${clause}
-  `;
+      SELECT ${columns}
+      FROM ${opts.base}
+      ${joinType} JOIN ${opts.join.table}${alias}
+        ON ${opts.join.on}
+      ${clause}
+    `;
 
-    if (opts.orderBy) {
-      const direction = opts.direction === SortOrder.Descending ? SortOrder.Descending : SortOrder.Ascending;
+    if (opts.whereRaw) {
+      sql += clause ? ` AND (${opts.whereRaw})` : ` WHERE (${opts.whereRaw})`;
+    }
+
+    if (opts.orderByRaw) {
+      sql += ` ORDER BY ${opts.orderByRaw}`;
+    } else if (opts.orderBy) {
+      const direction =
+        opts.direction === SortOrder.Descending
+          ? SortOrder.Descending
+          : SortOrder.Ascending;
       sql += ` ORDER BY ${opts.orderBy} ${direction}`;
     }
 
-    //console.info(sql);
-    return dbo.all<T[]>(sql, params);
+    // console.info(sql);
+    return dbo.all<T[]>(sql, sqlParams);
   },
 };
 
+/* Helpers */
+
 function buildWhere(where?: Where) {
-  if (!where || Object.keys(where).length === 0) return { clause: "", params: [] };
+  if (!where || Object.keys(where).length === 0)
+    return { clause: "", params: [] };
   const entries = Object.entries(where);
-  const clause = "WHERE " + entries.map(([k]) => `${k} = ?`).join(" AND ");
+  const clause =
+    "WHERE " + entries.map(([k]) => `${k} = ?`).join(" AND ");
   const params = entries.map(([, v]) => v);
   return { clause, params };
 }

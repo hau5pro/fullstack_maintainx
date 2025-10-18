@@ -1,20 +1,18 @@
-
 import { DatabaseError, NotFoundError } from "../shared/errors";
-import { db, SortOrder } from "../../db/orm";
-import { Tables } from "../../db/tables";
 import { PaginatedResult, User } from "@shared";
+import { SortOrder, db } from "../../db/orm";
 
+import { Tables } from "../../db/tables";
+import { table } from "console";
 
 export class UserService {
-
   private readonly paginationMaximum = 20;
 
   async findAll(limit = 20, afterId?: number): Promise<PaginatedResult<User, number>> {
     try {
       const users = await db.select<User>(
-        Tables.Users,
-        {},
         {
+          table: Tables.Users,
           orderBy: "id",
           direction: SortOrder.Ascending,
           limit: limit + 1,
@@ -37,5 +35,12 @@ export class UserService {
       console.error("UserService.findAll failed:", err);
       throw new DatabaseError("Failed to fetch users");
     }
+  }
+
+  async findUnassignedToOpen(): Promise<PaginatedResult<User, number>> {
+    throw new Error();
+    try {
+      
+    } catch (err) {}
   }
 }

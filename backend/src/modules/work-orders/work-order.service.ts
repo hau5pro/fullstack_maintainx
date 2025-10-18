@@ -1,7 +1,8 @@
-import { db, JoinType, SortOrder } from "../../db/orm";
-import { ValidationError, NotFoundError, DatabaseError } from "../shared/errors";
+import { DatabaseError, NotFoundError, ValidationError } from "../shared/errors";
+import { JoinType, db } from "../../db/orm";
+import { PaginatedResult, User, WorkOrder, WorkOrderStatus } from "@shared";
+
 import { Tables } from "../../db/tables";
-import { WorkOrderStatus, PaginatedResult, WorkOrder, User } from "@shared";
 
 export class WorkOrderService {
   static readonly paginationMaximum = 20;
@@ -10,7 +11,7 @@ export class WorkOrderService {
     if (!name?.trim()) throw new ValidationError("Work order name is required");
 
     try {
-      const result = await db.insert(Tables.WorkOrders, { name: name.trim() });
+      const result = await db.insert({ table: Tables.WorkOrders, values: { name: name.trim() } });
       if (!result.lastID) throw new DatabaseError("Failed to create work order");
       return result.lastID;
     } catch (e) {
@@ -26,7 +27,7 @@ export class WorkOrderService {
     }
 
     try {
-      const result = await db.update(Tables.WorkOrders, { status }, { id });
+      const result = await db.update({ table: Tables.WorkOrders, values: { status }, where: { id } });
       if (result.changes === 0) throw new NotFoundError(`Work order ${id} not found`);
     } catch (e) {
       if (e instanceof NotFoundError) throw e;
@@ -35,68 +36,21 @@ export class WorkOrderService {
     }
   }
 
-  async findAll(limit = 20, after?: { statusRank: 0 | 1; id: number }): Promise<PaginatedResult<WorkOrder>> {
+  async findAll(limit = 20, after?: { id: number }): Promise<PaginatedResult<WorkOrder>> {
     try {
       limit = Math.min(limit, WorkOrderService.paginationMaximum);
 
-      let results: WorkOrder[] = [];
-
-      // Using a two-phase approach here since translating this composite cursor logic directly
-      // into the ORM layer would add unnecessary complexity for this project’s scope.
-      // While this may trigger a second query occasionally, the performance impact is negligible
-      // especially at large data scales (millions of rows).
-
-      // Phase 1: fetch OPENs
-      if (!after || after.statusRank === 0) {
-        const openFilter = after ? { status: WorkOrderStatus.OPEN, id: { $gt: after.id } } : { status: WorkOrderStatus.OPEN };
-
-        const open = await db.select<WorkOrder>(Tables.WorkOrders, openFilter, {
-          orderBy: "id",
-          direction: SortOrder.Ascending,
-          limit: limit + 1,
-        });
-
-        results = [...open];
-
-        // If still room left and fewer than limit results, fall through to CLOSEDs
-        if (results.length <= limit) {
-          const remaining = limit + 1 - results.length;
-          const closed = await db.select<WorkOrder>(
-            Tables.WorkOrders,
-            { status: WorkOrderStatus.CLOSED },
-            {
-              orderBy: "id",
-              direction: SortOrder.Ascending,
-              limit: remaining,
-            }
-          );
-          results.push(...closed);
-        }
-      }
-
-      // Phase 2: fetch CLOSEDs only
-      else if (after.statusRank === 1) {
-        const closed = await db.select<WorkOrder>(
-          Tables.WorkOrders,
-          { status: WorkOrderStatus.CLOSED, id: { $gt: after.id } },
-          {
-            orderBy: "id",
-            direction: SortOrder.Ascending,
-            limit: limit + 1,
-          }
-        );
-        results = closed;
-      }
+      const results = await db.select<WorkOrder>({
+        table: Tables.WorkOrders,
+        orderByRaw: `CASE WHEN status = '${WorkOrderStatus.OPEN}' THEN 0 ELSE 1 END, id ASC`,
+        limit: limit + 1,
+        after: after ? { id: after.id } : undefined,
+      });
 
       const hasMore = results.length > limit;
       const data = hasMore ? results.slice(0, limit) : results;
 
-      const nextCursor = hasMore
-        ? {
-            statusRank: data[data.length - 1].status === WorkOrderStatus.OPEN ? 0 : 1,
-            id: data[data.length - 1].id,
-          }
-        : undefined;
+      const nextCursor = hasMore ? { id: data[data.length - 1].id } : undefined;
 
       return { data, limit, hasMore, nextCursor };
     } catch (e) {
@@ -109,7 +63,10 @@ export class WorkOrderService {
     if (!id) throw new ValidationError("Work order ID is required");
 
     try {
-      const workOrder = await db.selectOne<Pick<WorkOrder, "id" | "name" | "status">>(Tables.WorkOrders, { id });
+      const workOrder = await db.selectOne<Pick<WorkOrder, "id" | "name" | "status">>({
+        table: Tables.WorkOrders,
+        where: { id },
+      });
 
       if (!workOrder) throw new NotFoundError(`Work order ${id} not found`);
 

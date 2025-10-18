@@ -1,9 +1,10 @@
-import { describe, it, expect } from "vitest";
-import request from "supertest";
+import { WorkOrder, WorkOrderStatus } from "@shared";
+import { describe, expect, it } from "vitest";
+
+import { WorkOrderService } from "./work-order.service";
 import { createApp } from "../../app";
 import { initLifeCycleHooks } from "../../test/spec-helper";
-import { WorkOrderService } from "./work-order.service";
-import { WorkOrder, WorkOrderStatus } from "@shared";
+import request from "supertest";
 
 describe("Work Orders", () => {
   const app = createApp();
@@ -40,7 +41,6 @@ describe("Work Orders", () => {
       expect(page1.length).toBeLessThanOrEqual(limit);
       expect(hasMore).toBeTypeOf("boolean");
       if (hasMore) {
-        expect(nextCursor).toHaveProperty("statusRank");
         expect(nextCursor).toHaveProperty("id");
       }
 

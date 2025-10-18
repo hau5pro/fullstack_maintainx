@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+
 import { WorkOrderService } from "./work-order.service";
 import { WorkOrderStatus } from "@shared";
 
@@ -26,11 +27,9 @@ export class WorkOrderController {
     // This implementation performs only minimal manual parsing to comply with
     // the assignment restriction against adding extra dependencies.
     const limit = Number(req.query.limit) || 20;
-    const afterRank = req.query.afterRank !== undefined ? Number(req.query.afterRank) : undefined;
     const afterId = req.query.afterId !== undefined ? Number(req.query.afterId) : undefined;
 
-    const cursor =
-      afterRank !== undefined && afterId !== undefined ? { statusRank: afterRank as 0 | 1, id: afterId } : undefined;
+    const cursor = afterId ? { id: afterId } : undefined;
 
     const result = await this.workOrderService.findAll(limit, cursor);
 

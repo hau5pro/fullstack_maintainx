@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+
 import { UserService } from "./user.service";
 
 export class UserController {
@@ -16,5 +17,9 @@ export class UserController {
     const result = await this.userService.findAll(limit, afterId);
 
     res.json(result);
+  }
+
+  async unassigned(req: Request, res: Response) {
+    
   }
 }

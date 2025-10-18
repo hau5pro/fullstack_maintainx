@@ -6,5 +6,6 @@ const router = Router();
 const controller = new UserController();
 
 router.get("/", asyncHandler(controller.list.bind(controller)));
+router.get("/unassigned", asyncHandler(controller.unassigned.bind(controller)));
 
 export default router;
