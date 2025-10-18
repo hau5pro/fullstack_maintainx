@@ -1,12 +1,12 @@
 import "./WorkOrderDetails.css";
 
+import { WorkOrder, WorkOrderStatus } from "@shared";
 import fetchApi, { HTTPError } from "../utils/fetchApi";
 import { useNavigate, useParams } from "react-router-dom";
 
 import Loading from "../components/library/Loading";
 import React from "react";
 import { StatusBadge } from "../components/StatusBadge";
-import { WorkOrder } from "@shared";
 import WorkOrderAssignee from "../components/WorkOrderAssignee";
 
 type IWorkOrdetailsParams = {
@@ -21,6 +21,28 @@ export default function WorkOrderDetails(props: IProps) {
   const [workOrder, setWorkOrder] = React.useState<WorkOrder>();
 
   const workOrderId = Number(params.id);
+
+  const buttonText = (status: WorkOrderStatus) => {
+    return status === WorkOrderStatus.OPEN ? "CLOSE" : "OPEN";
+  };
+
+  const handleToggleStatus = async () => {
+    if (!workOrder) return;
+
+    const newStatus = workOrder.status === WorkOrderStatus.OPEN ? WorkOrderStatus.CLOSED : WorkOrderStatus.OPEN;
+
+    try {
+      const { status }: { id: number; status: WorkOrderStatus } = await fetchApi({
+        endpoint: `/workorders/${workOrder.id}`,
+        method: "PUT",
+        data: { status: newStatus },
+      });
+
+      setWorkOrder((prev) => (prev ? { ...prev, status } : prev));
+    } catch (e) {
+      console.error("Failed to update work order:", e);
+    }
+  };
 
   React.useEffect(() => {
     (async () => {
@@ -77,6 +99,9 @@ export default function WorkOrderDetails(props: IProps) {
           ) : (
             <em>None</em>
           )}
+        </div>
+        <div className="work-order-button-row">
+          <button onClick={handleToggleStatus}>{buttonText(workOrder.status)}</button>
         </div>
       </div>
     </div>

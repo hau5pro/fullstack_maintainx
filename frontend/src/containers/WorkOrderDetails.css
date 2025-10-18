@@ -24,3 +24,11 @@
   font-size: 1rem;
   color: var(--color-primary);
 }
+
+.work-order-button-row {
+  display: flex;
+}
+
+.work-order-button-row button {
+  font-size: 1.25rem;
+}
