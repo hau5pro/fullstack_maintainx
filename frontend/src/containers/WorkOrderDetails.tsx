@@ -5,6 +5,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import Loading from "../components/library/Loading";
 import React from "react";
+import { StatusBadge } from "../components/StatusBadge";
 import { WorkOrder } from "@shared";
 import WorkOrderAssignee from "../components/WorkOrderAssignee";
 
@@ -61,7 +62,7 @@ export default function WorkOrderDetails(props: IProps) {
       <div className="work-order-content">
         <div>
           <p className="label">Status</p>
-          <p>{workOrder.status}</p>
+          <StatusBadge status={workOrder.status}></StatusBadge>
         </div>
         <div className="work-order-assignees">
           <p className="label">Assignees</p>

@@ -1,5 +1,11 @@
 .work-order-assignee {
   position: relative;
+  font-size: 1.25rem;
+
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.4rem;
+  color: var(--color-white);
+  background-color: rgba(255, 255, 255, 0.1);
 }
 
 .work-order-assignee-tooltip {

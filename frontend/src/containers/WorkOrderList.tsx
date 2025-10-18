@@ -5,6 +5,7 @@ import { PaginatedResult, WorkOrder } from "@shared";
 
 import Loading from "../components/library/Loading";
 import React from "react";
+import { StatusBadge } from '../components/StatusBadge';
 import fetchApi from "../utils/fetchApi";
 
 interface IWorkOrderListItem extends Pick<WorkOrder, "id" | "name" | "status"> {}
@@ -46,7 +47,7 @@ export default function WorkOrderList() {
                 <td>
                   <Link to={`/workorders/${id}`}>{name}</Link>
                 </td>
-                <td>{status}</td>
+                <td><StatusBadge status={status} className='work-order-status'></StatusBadge></td>
               </tr>
             ))
           ) : (

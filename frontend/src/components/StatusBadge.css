@@ -1,0 +1,31 @@
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: var(--color-white);
+  background-color: rgba(255, 255, 255, 0.1);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.status-open {
+  color: var(--color-success);
+  background-color: color-mix(in srgb, var(--color-success) 20%, transparent);
+}
+
+.status-closed {
+  color: var(--color-error);
+  background-color: color-mix(in srgb, var(--color-error) 20%, transparent);
+}
+
+.status-pending {
+  color: var(--color-warning);
+  background-color: color-mix(in srgb, var(--color-warning) 20%, transparent);
+}
+
+.status-unknown {
+  color: rgba(255, 255, 255, 0.6);
+  background-color: rgba(255, 255, 255, 0.05);
+}
