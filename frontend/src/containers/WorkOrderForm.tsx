@@ -19,11 +19,14 @@ export default function WorkOrderForm() {
   const [errors, setErrors] = React.useState<{
     name: string;
     assignee: string;
+    create: string;
   }>({
     name: "",
     assignee: "",
+    create: "",
   });
   const [users, setUsers] = React.useState<User[]>([]);
+  const [buttonDisabled, setButtonDisabled] = React.useState<boolean>(false);
 
   React.useEffect(() => {
     (async () => {
@@ -37,8 +40,8 @@ export default function WorkOrderForm() {
 
     // Would prefer to use a validation library for this but this will do.
     let hasError = false;
-    const newErrors = { name: "", assignee: "" };
-    
+    const newErrors = { name: "", assignee: "", create: "" };
+
     if (form.name.trim().length < 1) {
       newErrors.name = "Name is required.";
       hasError = true;
@@ -52,12 +55,21 @@ export default function WorkOrderForm() {
     setErrors(newErrors);
     if (hasError) return;
 
-    const { id } = await fetchApi({
-      endpoint: `/workorders`,
-      method: "POST",
-      data: form,
-    });
-    setRedirectToId(id);
+    setButtonDisabled(true);
+    try {
+      const { id } = await fetchApi({
+        endpoint: `/workorders`,
+        method: "POST",
+        data: form,
+      });
+      setRedirectToId(id);
+    } catch (error) {
+      const newErrors = { ...errors };
+      newErrors.create = "Failed to create work order.";
+      setErrors(newErrors);
+    } finally {
+      setButtonDisabled(false);
+    }
   };
 
   const handleUpdateAssignees = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -98,10 +110,13 @@ export default function WorkOrderForm() {
           </select>
           {errors.assignee && <span className="error">{errors.assignee}</span>}
         </div>
-
         <div className="work-order-button-row">
-          <Button type="submit">Create</Button>
+          <Button disabled={buttonDisabled} type="submit">
+            Create
+          </Button>
+          {errors.create && <span className="error">{errors.create}</span>}
         </div>
+        
       </form>
     </div>
   );
