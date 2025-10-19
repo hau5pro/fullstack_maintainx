@@ -3,22 +3,19 @@ import { PaginatedResult, User } from "@shared";
 import { SortOrder, db } from "../../db/orm";
 
 import { Tables } from "../../db/tables";
-import { table } from "console";
 
 export class UserService {
   private readonly paginationMaximum = 20;
 
   async findAll(limit = 20, afterId?: number): Promise<PaginatedResult<User, number>> {
     try {
-      const users = await db.select<User>(
-        {
-          table: Tables.Users,
-          orderBy: "id",
-          direction: SortOrder.Ascending,
-          limit: limit + 1,
-          after: afterId ? { id: afterId } : undefined,
-        }
-      );
+      const users = await db.select<User>({
+        table: Tables.Users,
+        orderBy: "id",
+        direction: SortOrder.Ascending,
+        limit: limit + 1,
+        after: afterId ? { id: afterId } : undefined,
+      });
 
       if (!users.length) {
         throw new NotFoundError("No users found");
@@ -37,10 +34,33 @@ export class UserService {
     }
   }
 
-  async findUnassignedToOpen(): Promise<PaginatedResult<User, number>> {
-    throw new Error();
+  async findUnassignedToOpenWorkOrders(limit = 20, afterId?: number): Promise<PaginatedResult<User, number>> {
     try {
-      
-    } catch (err) {}
+      const results = await db.select<User>({
+        table: Tables.Users,
+        whereRaw: `
+        NOT EXISTS (
+          SELECT 1
+          FROM ${Tables.WorkOrderAssignees} wa
+          JOIN ${Tables.WorkOrders} wo ON wo.id = wa.work_order_id
+          WHERE wa.user_id = ${Tables.Users}.id
+            AND wo.status = 'OPEN'
+        )
+      `,
+        orderBy: `${Tables.Users}.id`,
+        direction: SortOrder.Ascending,
+        limit: limit + 1,
+        after: afterId ? { id: afterId } : undefined,
+      });
+
+      const hasMore = results.length > limit;
+      const data = hasMore ? results.slice(0, limit) : results;
+      const nextCursor = hasMore ? data[data.length - 1].id : undefined;
+
+      return { data, limit, hasMore, nextCursor };
+    } catch (err) {
+      console.error("UserService.findUnassignedToOpenWorkOrders error:", err);
+      throw new DatabaseError("Failed to fetch unassigned users");
+    }
   }
 }

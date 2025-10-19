@@ -19,7 +19,13 @@ export class UserController {
     res.json(result);
   }
 
+  // Fetch users unassigned to OPEN work orders
   async unassigned(req: Request, res: Response) {
-    
+    const limit = Number(req.query.limit) || 20;
+    const afterId = req.query.afterId ? Number(req.query.afterId) : undefined;
+
+    const result = await this.userService.findUnassignedToOpenWorkOrders(limit, afterId);
+
+    res.json(result);
   }
 }
