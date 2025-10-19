@@ -64,3 +64,7 @@ tr:hover a {
   align-items: center;
   gap: 0.5rem;
 }
+
+.wo-search {
+  flex: 1;
+}

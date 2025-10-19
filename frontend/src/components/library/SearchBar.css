@@ -5,9 +5,8 @@
   background-color: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 0.4rem;
-  padding: 0.25rem 0.6rem;
+  padding: 0 0.5rem;
   color: var(--color-white);
-  max-width: 320px;
 }
 
 .search-bar input {
@@ -17,6 +16,20 @@
   outline: none;
   color: var(--color-white);
   font-size: 1rem;
+}
+
+.search-bar input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.search-bar:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 4px var(--color-primary);
+}
+
+.search-bar:focus-within .icon-search {
+  color: var(--color-primary);
 }
 
 .search-bar .icon {

@@ -44,11 +44,12 @@ export default function SearchBar({
       />
       {value && (
         <button
+          type="button"
           className="clear-btn"
           onClick={() => setValue("")}
           aria-label="Clear search"
         >
-          ×
+          <span className="icon icon-close"></span>
         </button>
       )}
     </div>

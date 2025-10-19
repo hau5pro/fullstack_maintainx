@@ -32,25 +32,25 @@ export default function WorkOrderList() {
     handleSearch("");
   }, []);
 
-  if (loading) {
-    return <Loading />;
-  }
-
   return (
-    <>
-      <h2>Work Orders</h2>
+  <>
+    <h2>Work Orders</h2>
 
-      <div className="option-row">
-        <SearchBar
-          placeholder="Search"
-          onChange={handleSearch}
-          delay={300}
-        />
-        <Link to="/workorders/create" className="button create-new-link">
-          <span className="icon icon-add"></span> Add
-        </Link>
-      </div>
+    <div className="option-row">
+      <SearchBar
+        className="wo-search"
+        placeholder="Search"
+        onChange={handleSearch}
+        delay={300}
+      />
+      <Link to="/workorders/create" className="button create-new-link">
+        <span className="icon icon-add"></span> Add
+      </Link>
+    </div>
 
+    {loading && <Loading />}
+
+    {!loading && (
       <table>
         <thead>
           <tr>
@@ -86,6 +86,8 @@ export default function WorkOrderList() {
           )}
         </tbody>
       </table>
-    </>
-  );
+    )}
+  </>
+);
+
 }
