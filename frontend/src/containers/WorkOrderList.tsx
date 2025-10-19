@@ -21,7 +21,7 @@ export default function WorkOrderList() {
     })();
   }, []);
 
-  if (!workOrders) {
+  if (!workOrders.length) {
     return <Loading />;
   }
 

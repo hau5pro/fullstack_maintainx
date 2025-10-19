@@ -18,6 +18,11 @@ export default function NavMenu() {
             <span className="icon icon-task"></span> Work Orders
           </NavMenuLink>
         </li>
+          <li>
+          <NavMenuLink to="/unnassigned-users">
+            <span className="icon icon-person"></span> Open To Work
+          </NavMenuLink>
+        </li>
       </ul>
     </nav>
   );

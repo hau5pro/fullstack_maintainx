@@ -3,7 +3,8 @@
   height: 1rem;
   border-radius: 50%;
   position: relative;
-  animation: rotate 1s linear infinite
+  animation: rotate 1s linear infinite;
+  margin: auto;
 }
 
 .loader::before {

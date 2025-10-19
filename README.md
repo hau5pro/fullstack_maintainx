@@ -47,7 +47,7 @@ The setup comes with an home page with basic styling and an example frontend pag
   - ✅  _Ensure that Work Orders can have 0 or more assignees._
   - ✅ _This endpoint is known to be unstable and slow, ensure the user has relevant feedback in both circumstances._
   - ✅ _Make it more obvious when the submit button is disabled, using CSS._
-- _Implement a new page /productivity that lists users that aren't assigned to an OPEN work order._
+- ✅ _Implement a new page /productivity that lists users that aren't assigned to an OPEN work order._
 - Implement at least one of the following features:
   - _The ability to search the work order list._
   - _The ability to autocomplete assignee names when adding assignees to a work order._
