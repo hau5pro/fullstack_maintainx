@@ -1,4 +1,4 @@
-type NeededHTTPMethod = "GET" | "POST" | "PUT" | "PATCH";
+type NeededHTTPMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 interface IFetchAPIParams {
   endpoint?: string;

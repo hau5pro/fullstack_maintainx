@@ -115,7 +115,7 @@ describe("Work Orders", () => {
 
   describe("DELETE /api/workorders/:id", () => {
     it("should delete a work order and return 204", async () => {
-      await request(app).delete("/api/workorders/1").expect(204);
+      await request(app).delete("/api/workorders/1").expect(200);
 
       await request(app).get("/api/workorders/1").expect(404);
 

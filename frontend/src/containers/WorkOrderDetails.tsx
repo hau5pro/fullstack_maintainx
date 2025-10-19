@@ -23,7 +23,7 @@ export default function WorkOrderDetails(props: IProps) {
   const workOrderId = Number(params.id);
 
   const buttonText = (status: WorkOrderStatus) => {
-    return status === WorkOrderStatus.OPEN ? "CLOSE" : "OPEN";
+    return `${status === WorkOrderStatus.OPEN ? "Close" : "Open"} Work Order`;
   };
 
   const handleToggleStatus = async () => {
@@ -42,6 +42,19 @@ export default function WorkOrderDetails(props: IProps) {
     } catch (e) {
       console.error("Failed to update work order:", e);
     }
+  };
+
+  const handleDelete = async () => {
+    if (!workOrder) return;
+
+    if (!confirm(`Are you sure you want to delete work order: ${workOrder.name}?`)) {
+      return;
+    }
+    await fetchApi({
+      endpoint: `/workorders/${workOrder.id}`,
+      method: "DELETE",
+    });
+    navigate("/workorders", { replace: true });
   };
 
   React.useEffect(() => {
@@ -101,7 +114,12 @@ export default function WorkOrderDetails(props: IProps) {
           )}
         </div>
         <div className="work-order-button-row">
-          <button onClick={handleToggleStatus}>{buttonText(workOrder.status)}</button>
+          <button onClick={handleToggleStatus}>
+            <span className="icon icon-task"></span> {buttonText(workOrder.status)}
+          </button>
+          <button className="button-destructive" onClick={handleDelete}>
+            <span className="icon icon-delete"></span> Delete Work Order
+          </button>
         </div>
       </div>
     </div>
