@@ -1,3 +1,8 @@
 export default function Home() {
-  return <p>Select a menu item.</p>;
+  return (
+    <div>
+      <h2>Home</h2>
+      <p>Select a menu item.</p>
+    </div>
+  );
 }

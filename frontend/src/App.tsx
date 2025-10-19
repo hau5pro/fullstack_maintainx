@@ -22,6 +22,7 @@ export default function App() {
             <Route path="/workorders/:id" Component={WorkOrderDetails} />
             <Route path="/workorders" Component={WorkOrderList} />
             <Route Component={NotFound} />
+            <Route path="*" Component={NotFound} />
           </Routes>
         </div>
       </div>
