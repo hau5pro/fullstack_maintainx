@@ -1,38 +1,56 @@
-import './WorkOrderList.css';
+import "./WorkOrderList.css";
 
 import { Link, useNavigate } from "react-router-dom";
 import { PaginatedResult, WorkOrder } from "@shared";
 
 import Loading from "../components/library/Loading";
 import React from "react";
-import { StatusBadge } from '../components/StatusBadge';
+import SearchBar from "../components/library/SearchBar";
+import { StatusBadge } from "../components/StatusBadge";
 import fetchApi from "../utils/fetchApi";
 
 interface IWorkOrderListItem extends Pick<WorkOrder, "id" | "name" | "status"> {}
 
 export default function WorkOrderList() {
   const [workOrders, setWorkOrders] = React.useState<IWorkOrderListItem[]>([]);
+  const [loading, setLoading] = React.useState(true);
   const navigate = useNavigate();
 
-  React.useEffect(() => {
-    (async () => {
-      const { data: workOrders } = await fetchApi<PaginatedResult<WorkOrder>>({ endpoint: "/workorders" });
-      setWorkOrders(workOrders);
-    })();
+  // Centralized fetch function
+  const handleSearch = React.useCallback(async (term: string) => {
+    setLoading(true);
+    const query = term ? `?search=${encodeURIComponent(term)}` : "";
+    const { data } = await fetchApi<PaginatedResult<WorkOrder>>({
+      endpoint: `/workorders${query}`,
+    });
+    setWorkOrders(data);
+    setLoading(false);
   }, []);
 
-  if (!workOrders.length) {
+  // Initial fetch (no search)
+  React.useEffect(() => {
+    handleSearch("");
+  }, []);
+
+  if (loading) {
     return <Loading />;
   }
 
   return (
     <>
       <h2>Work Orders</h2>
+
       <div className="option-row">
+        <SearchBar
+          placeholder="Search"
+          onChange={handleSearch}
+          delay={300}
+        />
         <Link to="/workorders/create" className="button create-new-link">
           <span className="icon icon-add"></span> Add
         </Link>
       </div>
+
       <table>
         <thead>
           <tr>
@@ -43,17 +61,26 @@ export default function WorkOrderList() {
         <tbody>
           {workOrders.length ? (
             workOrders.map(({ id, name, status }) => (
-              <tr key={id} className="clickable-row" onClick={() => navigate(`/workorders/${id}`)}>
+              <tr
+                key={id}
+                className="clickable-row"
+                onClick={() => navigate(`/workorders/${id}`)}
+              >
                 <td>
                   <Link to={`/workorders/${id}`}>{name}</Link>
                 </td>
-                <td><StatusBadge status={status} className='work-order-status'></StatusBadge></td>
+                <td>
+                  <StatusBadge
+                    status={status}
+                    className="work-order-status"
+                  />
+                </td>
               </tr>
             ))
           ) : (
             <tr>
               <td colSpan={2} className="empty-list">
-                There are currently no work orders.
+                No work orders found.
               </td>
             </tr>
           )}

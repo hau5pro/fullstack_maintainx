@@ -1,6 +1,8 @@
 .option-row {
   margin-bottom: 20px;
   text-align: right;
+  display: flex;
+  gap: 1rem;
 }
 
 table {
