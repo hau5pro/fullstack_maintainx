@@ -86,6 +86,59 @@ describe("Work Orders", () => {
     });
   });
 
+  describe("GET /api/workorders (Search)", () => {
+    it("should return all work orders matching a case-insensitive search term", async () => {
+      const res = await request(app).get("/api/workorders?search=hammer").expect(200);
+
+      const { data, hasMore } = res.body;
+      expect(Array.isArray(data)).toBe(true);
+      expect(hasMore).toBeTypeOf("boolean");
+
+      const names = data.map((w: any) => w.name.toLowerCase());
+      expect(names.some((n: string) => n.includes("hammer"))).toBe(true);
+
+      for (const w of data) {
+        expect(w.name.toLowerCase()).toContain("hammer");
+      }
+
+      for (const w of data) {
+        expect(w).toHaveProperty("id");
+        expect(w).toHaveProperty("name");
+        expect(w).toHaveProperty("status");
+      }
+    });
+
+    it("should return results regardless of case", async () => {
+      const res = await request(app).get("/api/workorders?search=HAMMER").expect(200);
+      const { data } = res.body;
+
+      expect(Array.isArray(data)).toBe(true);
+      expect(data.length).toBeGreaterThan(0);
+      expect(data[0].name.toLowerCase()).toContain("hammer");
+    });
+
+    it("should return an empty array if no matches are found", async () => {
+      const res = await request(app).get("/api/workorders?search=nonexistentterm").expect(200);
+      const { data } = res.body;
+
+      expect(Array.isArray(data)).toBe(true);
+      expect(data.length).toBe(0);
+    });
+
+    it("should preserve sorting order (OPEN first, then CLOSED)", async () => {
+      const res = await request(app).get("/api/workorders?search=Morty").expect(200);
+      const { data } = res.body;
+
+      const statuses = data.map((w: any) => w.status);
+      const firstClosed = statuses.findIndex((s: WorkOrderStatus) => s === WorkOrderStatus.CLOSED);
+      const lastOpen = statuses.lastIndexOf(WorkOrderStatus.OPEN);
+
+      if (firstClosed !== -1 && lastOpen !== -1) {
+        expect(lastOpen).toBeLessThan(firstClosed);
+      }
+    });
+  });
+
   describe("GET /api/workorders/:id", () => {
     it("should return a work order and its assignees", async () => {
       const workOrderId = 3;

@@ -28,10 +28,11 @@ export class WorkOrderController {
     // the assignment restriction against adding extra dependencies.
     const limit = Number(req.query.limit) || 20;
     const afterId = req.query.afterId !== undefined ? Number(req.query.afterId) : undefined;
+    const search = typeof req.query.search === "string" ? req.query.search.trim() : undefined;
 
     const cursor = afterId ? { id: afterId } : undefined;
 
-    const result = await this.workOrderService.findAll(limit, cursor);
+    const result = await this.workOrderService.findAll(limit, cursor, search);
 
     res.json(result);
   }

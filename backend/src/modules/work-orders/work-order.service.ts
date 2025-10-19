@@ -7,7 +7,7 @@ import { Tables } from "../../db/tables";
 export class WorkOrderService {
   static readonly paginationMaximum = 20;
   static errors = {
-    idRequired: 'Work order name is required.',
+    idRequired: "Work order name is required.",
   };
 
   async create(name: string): Promise<number> {
@@ -39,12 +39,17 @@ export class WorkOrderService {
     }
   }
 
-  async findAll(limit = 20, after?: { id: number }): Promise<PaginatedResult<WorkOrder>> {
+  async findAll(limit = 20, after?: { id: number }, search?: string): Promise<PaginatedResult<WorkOrder>> {
     try {
       limit = Math.min(limit, WorkOrderService.paginationMaximum);
 
+      const whereRaw = search ? `name LIKE ? COLLATE NOCASE` : undefined;
+      const params = search ? [`%${search}%`] : [];
+
       const results = await db.select<WorkOrder>({
         table: Tables.WorkOrders,
+        whereRaw,
+        params,
         orderByRaw: `CASE WHEN status = '${WorkOrderStatus.OPEN}' THEN 0 ELSE 1 END, id ASC`,
         limit: limit + 1,
         after: after ? { id: after.id } : undefined,
@@ -52,7 +57,6 @@ export class WorkOrderService {
 
       const hasMore = results.length > limit;
       const data = hasMore ? results.slice(0, limit) : results;
-
       const nextCursor = hasMore ? { id: data[data.length - 1].id } : undefined;
 
       return { data, limit, hasMore, nextCursor };
@@ -98,29 +102,28 @@ export class WorkOrderService {
   }
 
   async delete(id: number): Promise<void> {
-  if (!id) throw new ValidationError(WorkOrderService.errors.idRequired);
+    if (!id) throw new ValidationError(WorkOrderService.errors.idRequired);
 
-  try {
-    // Delete assignees first
-    await db.delete({
-      table: Tables.WorkOrderAssignees,
-      where: { work_order_id: id },
-    });
+    try {
+      // Delete assignees first
+      await db.delete({
+        table: Tables.WorkOrderAssignees,
+        where: { work_order_id: id },
+      });
 
-    // Delete the work order itself
-    const result = await db.delete({
-      table: Tables.WorkOrders,
-      where: { id },
-    });
+      // Delete the work order itself
+      const result = await db.delete({
+        table: Tables.WorkOrders,
+        where: { id },
+      });
 
-    if (result.changes === 0) {
-      throw new NotFoundError(`Work order ${id} not found`);
+      if (result.changes === 0) {
+        throw new NotFoundError(`Work order ${id} not found`);
+      }
+    } catch (err) {
+      if (err instanceof NotFoundError) throw err;
+      console.error("WorkOrderService.delete error:", err);
+      throw new DatabaseError("Failed to delete work order");
     }
-  } catch (err) {
-    if (err instanceof NotFoundError) throw err;
-    console.error("WorkOrderService.delete error:", err);
-    throw new DatabaseError("Failed to delete work order");
   }
-}
-
 }
