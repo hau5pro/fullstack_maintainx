@@ -42,4 +42,11 @@ export class WorkOrderController {
 
     res.json({ workOrder });
   }
+
+  async delete(req: Request, res: Response) {
+    const id = Number(req.params.id);
+    await this.workOrderService.delete(id);
+    
+    res.status(204).send();
+  }
 }

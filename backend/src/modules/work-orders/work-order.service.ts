@@ -6,9 +6,12 @@ import { Tables } from "../../db/tables";
 
 export class WorkOrderService {
   static readonly paginationMaximum = 20;
+  static errors = {
+    idRequired: 'Work order name is required.',
+  };
 
   async create(name: string): Promise<number> {
-    if (!name?.trim()) throw new ValidationError("Work order name is required");
+    if (!name?.trim()) throw new ValidationError(WorkOrderService.errors.idRequired);
 
     try {
       const result = await db.insert({ table: Tables.WorkOrders, values: { name: name.trim() } });
@@ -21,7 +24,7 @@ export class WorkOrderService {
   }
 
   async updateStatus(id: number, status: WorkOrderStatus): Promise<void> {
-    if (!id) throw new ValidationError("Work order ID is required");
+    if (!id) throw new ValidationError(WorkOrderService.errors.idRequired);
     if (!Object.values(WorkOrderStatus).includes(status)) {
       throw new ValidationError("Invalid status");
     }
@@ -60,7 +63,7 @@ export class WorkOrderService {
   }
 
   async findById(id: number): Promise<WorkOrder> {
-    if (!id) throw new ValidationError("Work order ID is required");
+    if (!id) throw new ValidationError(WorkOrderService.errors.idRequired);
 
     try {
       const workOrder = await db.selectOne<Pick<WorkOrder, "id" | "name" | "status">>({
@@ -93,4 +96,31 @@ export class WorkOrderService {
       throw new DatabaseError("Failed to fetch work order");
     }
   }
+
+  async delete(id: number): Promise<void> {
+  if (!id) throw new ValidationError(WorkOrderService.errors.idRequired);
+
+  try {
+    // Delete assignees first
+    await db.delete({
+      table: Tables.WorkOrderAssignees,
+      where: { work_order_id: id },
+    });
+
+    // Delete the work order itself
+    const result = await db.delete({
+      table: Tables.WorkOrders,
+      where: { id },
+    });
+
+    if (result.changes === 0) {
+      throw new NotFoundError(`Work order ${id} not found`);
+    }
+  } catch (err) {
+    if (err instanceof NotFoundError) throw err;
+    console.error("WorkOrderService.delete error:", err);
+    throw new DatabaseError("Failed to delete work order");
+  }
+}
+
 }

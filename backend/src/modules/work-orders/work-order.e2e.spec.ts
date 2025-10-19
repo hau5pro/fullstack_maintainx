@@ -112,4 +112,31 @@ describe("Work Orders", () => {
       expect(res.body.error).toMatch(/required/i);
     });
   });
+
+  describe("DELETE /api/workorders/:id", () => {
+    it("should delete a work order and return 204", async () => {
+      await request(app).delete("/api/workorders/1").expect(204);
+
+      await request(app).get("/api/workorders/1").expect(404);
+
+
+      const res = await request(app).get("/api/users/productivity").expect(200);
+      const { data } = res.body;
+
+      const names = data.map((u: any) => u.name);
+      expect(names).toContain("Frozen Morty");
+    });
+
+    it("should return 404 if the work order does not exist", async () => {
+      const res = await request(app).delete("/api/workorders/9999").expect(404);
+      expect(res.body).toHaveProperty("error");
+      expect(res.body.error).toMatch(/not found/i);
+    });
+
+    it("should return 400 for invalid work order ID", async () => {
+      const res = await request(app).delete("/api/workorders/invalid").expect(400);
+      expect(res.body).toHaveProperty("error");
+      expect(res.body.error).toEqual(WorkOrderService.errors.idRequired);
+    });
+  });
 });
