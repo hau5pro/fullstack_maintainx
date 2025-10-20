@@ -199,6 +199,21 @@ export const db = {
     // console.info(sql);
     return dbo.all<T[]>(sql, sqlParams);
   },
+
+    async begin() {
+    const dbo = await getConnection();
+    await dbo.run("BEGIN TRANSACTION;");
+  },
+
+  async commit() {
+    const dbo = await getConnection();
+    await dbo.run("COMMIT;");
+  },
+
+  async rollback() {
+    const dbo = await getConnection();
+    await dbo.run("ROLLBACK;");
+  },
 };
 
 /* Helpers */

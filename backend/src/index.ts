@@ -1,6 +1,6 @@
-import { createApp } from "./app";
 import { Config } from "./config/config";
-import { initDb } from "./db/db";
+import { createApp } from "./app";
+import { initDb } from "./db/init";
 
 initDb()
   .then(() => createApp())
