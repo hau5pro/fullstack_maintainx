@@ -128,19 +128,25 @@ export default function Autocomplete<T>({
         )}
       </div>
 
-      {showDropdown && results.length > 0 && (
+      {showDropdown && (
         <ul className="autocomplete-dropdown">
-          {results.map((item, i) => (
-            <li
-              key={i}
-              className={i === highlightIndex ? "highlighted" : ""}
-              onMouseEnter={() => setHighlightIndex(i)}
-              onMouseLeave={() => setHighlightIndex(-1)}
-              onClick={() => handleSelect(item)}
-            >
-              {renderItem(item)}
+          {results.length > 0 ? (
+            results.map((item, i) => (
+              <li
+                key={i}
+                className={i === highlightIndex ? "highlighted" : ""}
+                onMouseEnter={() => setHighlightIndex(i)}
+                onMouseLeave={() => setHighlightIndex(-1)}
+                onClick={() => handleSelect(item)}
+              >
+                {renderItem(item)}
+              </li>
+            ))
+          ) : (
+            <li className="no-results" aria-disabled="true">
+              <em>No results</em>
             </li>
-          ))}
+          )}
         </ul>
       )}
     </div>
