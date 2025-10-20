@@ -1,8 +1,9 @@
 import { WorkOrder, WorkOrderStatus } from "@shared";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Tables } from "../../db/tables";
 import { WorkOrderService } from "./work-order.service";
+import { beforeEach } from "node:test";
 import { createApp } from "../../app";
 import { initLifeCycleHooks } from "../../test/spec-helper";
 import request from "supertest";
@@ -13,6 +14,12 @@ describe("Work Orders", () => {
   initLifeCycleHooks();
 
   describe("POST /api/workorders", () => {
+    beforeEach(() => {
+      vi.mock("../../s", () => ({
+        default: (_req: any, _res: any, next: any) => next(),
+      }));
+    });
+
     it("should create a work order with assignees", async () => {
       const payload = {
         name: "Capture Evil Morty",
