@@ -8,6 +8,72 @@ describe("Users", () => {
   const app = createApp();
   initLifeCycleHooks();
 
+  describe("GET /api/users", () => {
+    it("should return all users (paginated)", async () => {
+      const res = await request(app).get("/api/users?limit=5").expect(200);
+
+      const { data, hasMore, nextCursor } = res.body;
+      expect(Array.isArray(data)).toBe(true);
+      expect(data.length).toBeLessThanOrEqual(5);
+      expect(hasMore).toBeTypeOf("boolean");
+      if (hasMore) expect(typeof nextCursor).toBe("number");
+
+      const firstUser = data[0];
+      expect(firstUser).toHaveProperty("id");
+      expect(firstUser).toHaveProperty("name");
+    });
+
+    it("should filter users by search term", async () => {
+      const res = await request(app).get("/api/users?search=Hammer").expect(200);
+
+      const { data } = res.body;
+      expect(data.length).toBeGreaterThan(0);
+      for (const user of data) {
+        expect(user.name).toMatch(/hammer/i);
+      }
+    });
+
+    it("should return empty list if search has no matches", async () => {
+      const res = await request(app).get("/api/users?search=ZZZ_UNKNOWN").expect(200);
+      const { data } = res.body;
+      expect(data).toEqual([]);
+    });
+
+    it("should exclude given user IDs", async () => {
+      const allRes = await request(app).get("/api/users").expect(200);
+      const excludedId = allRes.body.data[0].id;
+
+      const res = await request(app).get(`/api/users?exclude=${excludedId}`).expect(200);
+      const { data } = res.body;
+
+      const ids = data.map((u: any) => u.id);
+      expect(ids).not.toContain(excludedId);
+    });
+
+    it("should combine search and exclude filters", async () => {
+      const res = await request(app).get("/api/users?search=Morty&exclude=1").expect(200);
+
+      const { data } = res.body;
+      expect(data.length).toBeGreaterThan(0);
+      for (const u of data) {
+        expect(u.name).toMatch(/morty/i);
+        expect(u.id).not.toBe(1);
+      }
+    });
+
+    it("should paginate results correctly with afterId", async () => {
+      const res1 = await request(app).get("/api/users?limit=3").expect(200);
+      const { data: page1, hasMore, nextCursor } = res1.body;
+      expect(page1.length).toBeLessThanOrEqual(3);
+      if (hasMore) {
+        const res2 = await request(app).get(`/api/users?limit=3&afterId=${nextCursor}`).expect(200);
+        const { data: page2 } = res2.body;
+        const ids = new Set([...page1.map((u: any) => u.id), ...page2.map((u: any) => u.id)]);
+        expect(ids.size).toBe(page1.length + page2.length); // no overlap
+      }
+    });
+  });
+
   describe("GET /api/productivity (Unassigned Users)", () => {
     it("should return only users not assigned to any OPEN work orders", async () => {
       const res = await request(app).get("/api/users/productivity").expect(200);

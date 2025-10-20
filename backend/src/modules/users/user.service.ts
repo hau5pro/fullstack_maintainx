@@ -7,28 +7,45 @@ import { Tables } from "../../db/tables";
 export class UserService {
   private readonly paginationMaximum = 20;
 
-  async findAll(limit = 20, afterId?: number): Promise<PaginatedResult<User, number>> {
+  async findAll(
+    limit = 20,
+    afterId?: number,
+    search?: string,
+    excludeIds: number[] = []
+  ): Promise<PaginatedResult<User, number>> {
     try {
+      const whereClauses: string[] = [];
+      const params: any[] = [];
+
+      if (search && search.trim().length > 0) {
+        whereClauses.push(`name LIKE ?`);
+        params.push(`%${search.trim()}%`);
+      }
+
+      if (excludeIds.length > 0) {
+        const placeholders = excludeIds.map(() => "?").join(",");
+        whereClauses.push(`id NOT IN (${placeholders})`);
+        params.push(...excludeIds);
+      }
+
+      const whereRaw = whereClauses.length > 0 ? whereClauses.join(" AND ") : undefined;
+
       const users = await db.select<User>({
         table: Tables.Users,
         orderBy: "id",
         direction: SortOrder.Ascending,
         limit: limit + 1,
         after: afterId ? { id: afterId } : undefined,
+        whereRaw,
+        params,
       });
-
-      if (!users.length) {
-        throw new NotFoundError("No users found");
-      }
 
       const hasMore = users.length > limit;
       const data = hasMore ? users.slice(0, limit) : users;
-
       const nextCursor = hasMore ? data[data.length - 1].id : undefined;
 
       return { data, limit, hasMore, nextCursor };
     } catch (err) {
-      if (err instanceof NotFoundError) throw err;
       console.error("UserService.findAll failed:", err);
       throw new DatabaseError("Failed to fetch users");
     }

@@ -13,8 +13,11 @@ export class UserController {
     // the assignment restriction against adding extra dependencies.
     const limit = Number(req.query.limit) || 20;
     const afterId = req.query.afterId ? Number(req.query.afterId) : undefined;
+    const search = typeof req.query.search === "string" ? req.query.search.trim() : undefined;
+    const excludeIds =
+      typeof req.query.exclude === "string" ? req.query.exclude.split(",").map((id) => Number(id)) : [];
 
-    const result = await this.userService.findAll(limit, afterId);
+    const result = await this.userService.findAll(limit, afterId, search, excludeIds);
 
     res.json(result);
   }
