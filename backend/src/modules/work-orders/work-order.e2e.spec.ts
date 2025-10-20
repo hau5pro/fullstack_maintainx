@@ -119,7 +119,7 @@ describe("Work Orders", () => {
       expect(Array.isArray(page2)).toBe(true);
 
       // Ensure no overlap
-      const allIds = [...page1.map((w) => w.id), ...page2.map((w) => w.id)];
+      const allIds = [...page1.map((w: WorkOrder) => w.id), ...page2.map((w: WorkOrder) => w.id)];
       expect(new Set(allIds).size).toBe(allIds.length);
 
       // Ensure ordering holds
