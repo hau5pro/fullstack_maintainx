@@ -12,46 +12,25 @@ import { useNavigate } from "react-router-dom";
 export default function WorkOrderForm() {
   const navigate = useNavigate();
   const [redirectToId, setRedirectToId] = React.useState<number>();
-  const [form, setForm] = React.useState<{
-    name: string;
-    assigneeIds: number[];
-  }>({
+  const [form, setForm] = React.useState<{ name: string; assigneeIds: number[] }>({
     name: "",
     assigneeIds: [],
   });
-  const [errors, setErrors] = React.useState<{
-    name: string;
-    assignee: string;
-    create: string;
-  }>({
+  const [errors, setErrors] = React.useState<{ name: string; assignee: string; create: string }>({
     name: "",
     assignee: "",
     create: "",
   });
-  const [users, setUsers] = React.useState<User[]>([]);
-  const [buttonDisabled, setButtonDisabled] = React.useState<boolean>(false);
-
-  React.useEffect(() => {
-    (async () => {
-      const { data: users } = await fetchApi({ endpoint: "/users" });
-      setUsers(users);
-    })();
-  }, []);
+  const [users, setUsers] = React.useState<Record<number, User>>({});
+  const [buttonDisabled, setButtonDisabled] = React.useState(false);
 
   const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
-    // Would prefer to use a validation library for this but this will do.
-    let hasError = false;
     const newErrors = { name: "", assignee: "", create: "" };
+    let hasError = false;
 
     if (form.name.trim().length < 1) {
       newErrors.name = "Name is required.";
-      hasError = true;
-    }
-
-    if (form.assigneeIds.length < 0) {
-      newErrors.assignee = "0 or more assignees are required.";
       hasError = true;
     }
 
@@ -66,22 +45,19 @@ export default function WorkOrderForm() {
         data: form,
       });
       setRedirectToId(id);
-    } catch (error) {
-      const newErrors = { ...errors };
-      newErrors.create = "Failed to create work order.";
-      setErrors(newErrors);
+    } catch {
+      setErrors((prev) => ({ ...prev, create: "Failed to create work order." }));
     } finally {
       setButtonDisabled(false);
     }
   };
 
   const handleAddAssignee = (user: User) => {
-    if (!form.assigneeIds.includes(user.id)) {
-      setForm((prev) => ({
-        ...prev,
-        assigneeIds: [...prev.assigneeIds, user.id],
-      }));
-    }
+    setUsers((prev) => ({ ...prev, [user.id]: user }));
+    setForm((prev) => ({
+      ...prev,
+      assigneeIds: prev.assigneeIds.includes(user.id) ? prev.assigneeIds : [...prev.assigneeIds, user.id],
+    }));
   };
 
   const handleRemoveAssignee = (id: number) => {
@@ -91,19 +67,31 @@ export default function WorkOrderForm() {
     }));
   };
 
-  const handleUpdateName = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUpdateName = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, name: e.target.value });
   };
 
-  const fetchUserResults = async (term: string): Promise<User[]> => {
-    if (term.trim().length < 2) return [];
+  const fetchUserResults = React.useCallback(
+    async (term: string): Promise<User[]> => {
+      if (term.trim().length < 2) return [];
 
-    const { data } = await fetchApi<PaginatedResult<User>>({
-      endpoint: `/users?search=${encodeURIComponent(term)}`,
-    });
+      const excludeParam = form.assigneeIds.length > 0 ? `&exclude=${form.assigneeIds.join(",")}` : "";
 
-    return data;
-  };
+      const { data } = await fetchApi<PaginatedResult<User>>({
+        endpoint: `/users?search=${encodeURIComponent(term)}&limit=5${excludeParam}`,
+      });
+
+      // Use a functional setUsers to avoid dependency issues
+      setUsers((prev) => {
+        const merged = { ...prev };
+        for (const user of data) merged[user.id] = user;
+        return merged;
+      });
+
+      return data;
+    },
+    [form.assigneeIds] // ✅ memoize only when assigneeIds change
+  );
 
   if (redirectToId) {
     navigate(`/workorders/${redirectToId}`);
@@ -118,21 +106,23 @@ export default function WorkOrderForm() {
           <input autoFocus className="name-input" value={form.name} onChange={handleUpdateName} />
           {errors.name && <span className="error">{errors.name}</span>}
         </div>
+
         <div className="form-input">
           <label>Assignees</label>
           <Autocomplete
             placeholder="Add assignee..."
             fetchResults={fetchUserResults}
             renderItem={(user) => <span>{user.name}</span>}
-            onSelect={(user) => handleAddAssignee(user)}
+            onSelect={handleAddAssignee}
           />
+
           <div className="added-assignees">
             {form.assigneeIds.length ? (
               form.assigneeIds.map((id) => {
-                const user = users.find((u) => u.id === id);
+                const user = users[id];
                 return (
                   <div key={id} className="assignee-chip">
-                    {user?.name}
+                    {user?.name ?? `User #${id}`}
                     <button type="button" onClick={() => handleRemoveAssignee(id)}>
                       <span className="icon icon-close"></span>
                     </button>
@@ -143,12 +133,14 @@ export default function WorkOrderForm() {
               <em>None</em>
             )}
           </div>
+
           {errors.assignee && <span className="error">{errors.assignee}</span>}
         </div>
+
         <div className="work-order-button-row">
           <Button disabled={buttonDisabled} type="submit">
             <div className="submit-button">
-              {buttonDisabled && <Loading></Loading>}
+              {buttonDisabled && <Loading />}
               Create
             </div>
           </Button>
