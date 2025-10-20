@@ -1,9 +1,11 @@
 import "./WorkOrderForm.css";
 
+import { PaginatedResult, User } from "@shared";
+
+import Autocomplete from "../components/library/AutoComplete";
 import Button from "../components/library/Button";
 import Loading from "../components/library/Loading";
 import React from "react";
-import { User } from "@shared";
 import fetchApi from "../utils/fetchApi";
 import { useNavigate } from "react-router-dom";
 
@@ -73,18 +75,34 @@ export default function WorkOrderForm() {
     }
   };
 
-  const handleUpdateAssignees = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const assigneeIds: number[] = [];
-    for (const { selected, value } of Array.from(e.target.options)) {
-      if (selected) {
-        assigneeIds.push(Number(value));
-      }
+  const handleAddAssignee = (user: User) => {
+    if (!form.assigneeIds.includes(user.id)) {
+      setForm((prev) => ({
+        ...prev,
+        assigneeIds: [...prev.assigneeIds, user.id],
+      }));
     }
-    setForm({ ...form, assigneeIds });
+  };
+
+  const handleRemoveAssignee = (id: number) => {
+    setForm((prev) => ({
+      ...prev,
+      assigneeIds: prev.assigneeIds.filter((a) => a !== id),
+    }));
   };
 
   const handleUpdateName = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, name: e.target.value });
+  };
+
+  const fetchUserResults = async (term: string): Promise<User[]> => {
+    if (term.trim().length < 2) return [];
+
+    const { data } = await fetchApi<PaginatedResult<User>>({
+      endpoint: `/users?search=${encodeURIComponent(term)}`,
+    });
+
+    return data;
   };
 
   if (redirectToId) {
@@ -102,13 +120,29 @@ export default function WorkOrderForm() {
         </div>
         <div className="form-input">
           <label>Assignees</label>
-          <select multiple size={5} value={form.assigneeIds.map(String)} onChange={handleUpdateAssignees}>
-            {users.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name}
-              </option>
-            ))}
-          </select>
+          <Autocomplete
+            placeholder="Add assignee..."
+            fetchResults={fetchUserResults}
+            renderItem={(user) => <span>{user.name}</span>}
+            onSelect={(user) => handleAddAssignee(user)}
+          />
+          <div className="added-assignees">
+            {form.assigneeIds.length ? (
+              form.assigneeIds.map((id) => {
+                const user = users.find((u) => u.id === id);
+                return (
+                  <div key={id} className="assignee-chip">
+                    {user?.name}
+                    <button type="button" onClick={() => handleRemoveAssignee(id)}>
+                      <span className="icon icon-close"></span>
+                    </button>
+                  </div>
+                );
+              })
+            ) : (
+              <em>None</em>
+            )}
+          </div>
           {errors.assignee && <span className="error">{errors.assignee}</span>}
         </div>
         <div className="work-order-button-row">
