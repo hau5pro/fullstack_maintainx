@@ -38,7 +38,7 @@ export class WorkOrderService {
         )
       );
       await db.commit();
-      
+
       return workOrderId;
     } catch (err) {
       console.error("WorkOrderService.create error:", err);
@@ -63,25 +63,61 @@ export class WorkOrderService {
     }
   }
 
-  async findAll(limit = 20, after?: { id: number }, search?: string): Promise<PaginatedResult<WorkOrder>> {
+  async findAll(
+    limit = 20,
+    after?: { status: WorkOrderStatus; id: number },
+    search?: string
+  ): Promise<PaginatedResult<WorkOrder>> {
     try {
       limit = Math.min(limit, WorkOrderService.paginationMaximum);
 
-      const whereRaw = search ? `name LIKE ? COLLATE NOCASE` : undefined;
-      const params = search ? [`%${search}%`] : [];
+      const whereClauses: string[] = [];
+      const params: any[] = [];
+
+      if (search) {
+        whereClauses.push(`name LIKE ? COLLATE NOCASE`);
+        params.push(`%${search}%`);
+      }
+
+      if (after) {
+        whereClauses.push(`
+        (
+          (CASE WHEN status = '${WorkOrderStatus.OPEN}' THEN 0 ELSE 1 END) >
+          (CASE WHEN ? = '${WorkOrderStatus.OPEN}' THEN 0 ELSE 1 END)
+          OR (
+            (CASE WHEN status = '${WorkOrderStatus.OPEN}' THEN 0 ELSE 1 END) =
+            (CASE WHEN ? = '${WorkOrderStatus.OPEN}' THEN 0 ELSE 1 END)
+            AND id > ?
+          )
+        )
+      `);
+        params.push(after.status, after.status, after.id);
+      }
+
+      const whereRaw = whereClauses.length ? whereClauses.join(" AND ") : undefined;
 
       const results = await db.select<WorkOrder>({
         table: Tables.WorkOrders,
         whereRaw,
         params,
-        orderByRaw: `CASE WHEN status = '${WorkOrderStatus.OPEN}' THEN 0 ELSE 1 END, id ASC`,
+        orderByRaw: `
+        CASE WHEN status = '${WorkOrderStatus.OPEN}' THEN 0 ELSE 1 END,
+        id ASC
+      `,
         limit: limit + 1,
-        after: after ? { id: after.id } : undefined,
       });
 
       const hasMore = results.length > limit;
       const data = hasMore ? results.slice(0, limit) : results;
-      const nextCursor = hasMore ? { id: data[data.length - 1].id } : undefined;
+      const nextCursor = hasMore ? { status: results[limit].status, id: results[limit].id } : undefined;
+
+      console.log({
+        after,
+        count: results.length,
+        hasMore,
+        dataIds: data.map((d) => d.id),
+        nextCursor,
+      });
 
       return { data, limit, hasMore, nextCursor };
     } catch (e) {

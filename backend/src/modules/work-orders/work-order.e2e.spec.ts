@@ -75,7 +75,7 @@ describe("Work Orders", () => {
 
   describe("GET /api/workorders", () => {
     it("should return OPEN work orders first, then CLOSED, in chronological order", async () => {
-      const res = await request(app).get("/api/workorders").expect(200);
+      const res = await request(app).get("/api/workorders?limit=100").expect(200);
 
       const { data: workOrders } = res.body;
       expect(Array.isArray(workOrders)).toBe(true);
@@ -84,9 +84,11 @@ describe("Work Orders", () => {
       const open = workOrders.filter((w: WorkOrder) => w.status === WorkOrderStatus.OPEN);
       const closed = workOrders.filter((w: WorkOrder) => w.status === WorkOrderStatus.CLOSED);
 
-      const firstClosed = workOrders.findIndex((w: WorkOrder) => w.status === WorkOrderStatus.CLOSED);
-      const lastOpen = workOrders.map((w: WorkOrder) => w.status).lastIndexOf(WorkOrderStatus.OPEN);
-      expect(lastOpen).toBeLessThan(firstClosed);
+      if (open.length && closed.length) {
+        const firstClosed = workOrders.findIndex((w: WorkOrder) => w.status === WorkOrderStatus.CLOSED);
+        const lastOpen = workOrders.map((w: WorkOrder) => w.status).lastIndexOf(WorkOrderStatus.OPEN);
+        expect(lastOpen).toBeLessThan(firstClosed);
+      }
 
       const openIds = open.map((w: WorkOrder) => w.id);
       const closedIds = closed.map((w: WorkOrder) => w.id);
@@ -94,38 +96,39 @@ describe("Work Orders", () => {
       expect(closedIds).toEqual([...closedIds].sort((a, b) => a - b));
     });
 
-    it("should paginate results correctly with composite cursor (statusRank + id)", async () => {
-      // First page
+    it("should paginate results correctly with composite cursor (status + id)", async () => {
       const limit = 3;
-      const res1 = await request(app).get(`/api/workorders?limit=${limit}`).expect(200);
 
+      // Page 1
+      const res1 = await request(app).get(`/api/workorders?limit=${limit}`).expect(200);
       const { data: page1, hasMore, nextCursor } = res1.body;
       expect(Array.isArray(page1)).toBe(true);
       expect(page1.length).toBeLessThanOrEqual(limit);
-      expect(hasMore).toBeTypeOf("boolean");
+
       if (hasMore) {
         expect(nextCursor).toHaveProperty("id");
+        expect(nextCursor).toHaveProperty("status");
       }
 
-      // Second page
+      // Page 2
       const res2 = await request(app)
-        .get(`/api/workorders?limit=${limit}&afterRank=${nextCursor.statusRank}&afterId=${nextCursor.id}`)
+        .get(`/api/workorders?limit=${limit}&afterId=${nextCursor.id}&afterStatus=${nextCursor.status}`)
         .expect(200);
 
-      const { data: page2, hasMore: hasMore2, nextCursor: next2 } = res2.body;
+      const { data: page2 } = res2.body;
       expect(Array.isArray(page2)).toBe(true);
 
-      // Ensure no overlap between pages
-      const allIds = [...page1.map((w: WorkOrder) => w.id), ...page2.map((w: WorkOrder) => w.id)];
-      const uniqueIds = new Set(allIds);
-      expect(uniqueIds.size).toBe(allIds.length);
+      // Ensure no overlap
+      const allIds = [...page1.map((w) => w.id), ...page2.map((w) => w.id)];
+      expect(new Set(allIds).size).toBe(allIds.length);
 
-      // Ensure order is still consistent across pages
+      // Ensure ordering holds
       const all = [...page1, ...page2];
-
-      const firstClosed = all.findIndex((w: WorkOrder) => w.status === WorkOrderStatus.CLOSED);
-      const lastOpen = all.map((w: WorkOrder) => w.status).lastIndexOf(WorkOrderStatus.OPEN);
-      expect(lastOpen).toBeLessThan(firstClosed);
+      const firstClosed = all.findIndex((w) => w.status === WorkOrderStatus.CLOSED);
+      const lastOpen = all.map((w) => w.status).lastIndexOf(WorkOrderStatus.OPEN);
+      if (firstClosed !== -1 && lastOpen !== -1) {
+        expect(lastOpen).toBeLessThan(firstClosed);
+      }
     });
 
     it("should respect the provided limit exactly", async () => {

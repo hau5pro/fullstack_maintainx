@@ -27,10 +27,17 @@ export class WorkOrderController {
     // This implementation performs only minimal manual parsing to comply with
     // the assignment restriction against adding extra dependencies.
     const limit = Number(req.query.limit) || 20;
-    const afterId = req.query.afterId !== undefined ? Number(req.query.afterId) : undefined;
     const search = typeof req.query.search === "string" ? req.query.search.trim() : undefined;
 
-    const cursor = afterId ? { id: afterId } : undefined;
+    const afterId = req.query.afterId !== undefined ? Number(req.query.afterId) : undefined;
+    const afterStatusRaw = typeof req.query.afterStatus === "string" ? req.query.afterStatus : undefined;
+
+    const afterStatus =
+      afterStatusRaw && Object.values(WorkOrderStatus).includes(afterStatusRaw as WorkOrderStatus)
+        ? (afterStatusRaw as WorkOrderStatus)
+        : undefined;
+
+    const cursor = afterId && afterStatus ? { id: afterId, status: afterStatus } : undefined;
 
     const result = await this.workOrderService.findAll(limit, cursor, search);
 
@@ -47,7 +54,7 @@ export class WorkOrderController {
   async delete(req: Request, res: Response) {
     const id = Number(req.params.id);
     await this.workOrderService.delete(id);
-    
+
     res.json({ success: true });
   }
 }
