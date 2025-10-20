@@ -1,13 +1,13 @@
+import { CreateWorkOrderRequest, WorkOrderStatus } from "@shared";
 import { Request, Response } from "express";
 
 import { WorkOrderService } from "./work-order.service";
-import { WorkOrderStatus } from "@shared";
 
 export class WorkOrderController {
   constructor(private workOrderService = new WorkOrderService()) {}
 
-  async create(req: Request, res: Response) {
-    const id = await this.workOrderService.create(req.body.name);
+  async create(req: Request<{}, {}, CreateWorkOrderRequest>, res: Response) {
+    const id = await this.workOrderService.create(req.body);
 
     res.json({ id });
   }

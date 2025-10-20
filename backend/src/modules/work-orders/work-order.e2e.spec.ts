@@ -1,14 +1,70 @@
 import { WorkOrder, WorkOrderStatus } from "@shared";
 import { describe, expect, it } from "vitest";
 
+import { Tables } from "../../db/tables";
 import { WorkOrderService } from "./work-order.service";
 import { createApp } from "../../app";
 import { initLifeCycleHooks } from "../../test/spec-helper";
 import request from "supertest";
+import { sql } from "../../db/db";
 
 describe("Work Orders", () => {
   const app = createApp();
   initLifeCycleHooks();
+
+  describe("POST /api/workorders", () => {
+    it("should create a work order with assignees", async () => {
+      const payload = {
+        name: "Capture Evil Morty",
+        assigneeIds: [1, 3, 5],
+      };
+
+      const res = await request(app).post("/api/workorders").send(payload).expect(200);
+      const { id } = res.body;
+
+      expect(typeof id).toBe("number");
+
+      const [order] = await sql(`SELECT * FROM ${Tables.WorkOrders} WHERE id = ?`, [id]);
+      expect(order).toBeDefined();
+      expect(order.name).toBe(payload.name);
+      expect(order.status).toBe(WorkOrderStatus.OPEN);
+
+      const assignees = await sql(`SELECT user_id FROM ${Tables.WorkOrderAssignees} WHERE work_order_id = ?`, [id]);
+      const userIds = assignees.map((a) => a.user_id);
+      expect(userIds.sort()).toEqual(payload.assigneeIds.sort());
+    });
+
+    it("should return 400 if name is missing", async () => {
+      const res = await request(app)
+        .post("/api/workorders")
+        .send({ assigneeIds: [1] })
+        .expect(400);
+
+      expect(res.body.error).toBe(WorkOrderService.errors.nameRequired);
+    });
+
+    it("should return 400 if assigneeIds is missing", async () => {
+      const res = await request(app).post("/api/workorders").send({ name: "Incomplete Order" }).expect(400);
+
+      expect(res.body.error).toBe(WorkOrderService.errors.assigneesRequired);
+    });
+
+    it("should rollback on insert failure (multi-table transaction)", async () => {
+      const payload = {
+        name: "Break Transaction",
+        assigneeIds: [999], // invalid
+      };
+
+      const res = await request(app).post("/api/workorders").send(payload).expect(500);
+
+      // Ensure no partial data persisted
+      const orders = await sql(`SELECT * FROM ${Tables.WorkOrders} WHERE name = ?`, [payload.name]);
+      expect(orders.length).toBe(0);
+
+      const assignees = await sql(`SELECT * FROM ${Tables.WorkOrderAssignees} WHERE user_id = ?`, [999]);
+      expect(assignees.length).toBe(0);
+    });
+  });
 
   describe("GET /api/workorders", () => {
     it("should return OPEN work orders first, then CLOSED, in chronological order", async () => {
@@ -171,7 +227,6 @@ describe("Work Orders", () => {
       await request(app).delete("/api/workorders/1").expect(200);
 
       await request(app).get("/api/workorders/1").expect(404);
-
 
       const res = await request(app).get("/api/users/productivity").expect(200);
       const { data } = res.body;

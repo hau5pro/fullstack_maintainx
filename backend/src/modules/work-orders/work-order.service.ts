@@ -1,24 +1,48 @@
+import { CreateWorkOrderRequest, PaginatedResult, User, WorkOrder, WorkOrderStatus } from "@shared";
 import { DatabaseError, NotFoundError, ValidationError } from "../shared/errors";
 import { JoinType, db } from "../../db/orm";
-import { PaginatedResult, User, WorkOrder, WorkOrderStatus } from "@shared";
 
 import { Tables } from "../../db/tables";
 
 export class WorkOrderService {
   static readonly paginationMaximum = 20;
   static errors = {
-    idRequired: "Work order name is required.",
+    idRequired: "Work order Id is required.",
+    nameRequired: "Workd order name is required.",
+    assigneesRequired: "0 or more assignees required.",
   };
 
-  async create(name: string): Promise<number> {
-    if (!name?.trim()) throw new ValidationError(WorkOrderService.errors.idRequired);
+  async create(request: CreateWorkOrderRequest): Promise<number> {
+    if (!request.name?.trim()) {
+      throw new ValidationError(WorkOrderService.errors.nameRequired);
+    }
+    if (!Array.isArray(request.assigneeIds)) {
+      throw new ValidationError(WorkOrderService.errors.assigneesRequired);
+    }
 
     try {
-      const result = await db.insert({ table: Tables.WorkOrders, values: { name: name.trim() } });
-      if (!result.lastID) throw new DatabaseError("Failed to create work order");
-      return result.lastID;
-    } catch (e) {
-      console.error("WorkOrderService.create error:", e);
+      await db.begin();
+      const result = await db.insert({
+        table: Tables.WorkOrders,
+        values: { name: request.name.trim() },
+      });
+      const workOrderId = result.lastID;
+      if (!workOrderId) throw new DatabaseError("Failed to create work order");
+
+      await Promise.all(
+        request.assigneeIds.map((userId) =>
+          db.insert({
+            table: Tables.WorkOrderAssignees,
+            values: { work_order_id: workOrderId, user_id: userId },
+          })
+        )
+      );
+      await db.commit();
+      
+      return workOrderId;
+    } catch (err) {
+      console.error("WorkOrderService.create error:", err);
+      await db.rollback();
       throw new DatabaseError("Failed to create work order");
     }
   }
