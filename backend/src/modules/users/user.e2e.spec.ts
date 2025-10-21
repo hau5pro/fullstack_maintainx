@@ -83,7 +83,7 @@ describe("Users", () => {
       expect(Array.isArray(data)).toBe(true);
       expect(hasMore).toBeTypeOf("boolean");
 
-      const expected = ["Banana Morty", "Evil Morty", "Frozen Morty", "Genius Morty", "Pickle Morty"];
+      const expected = ["Banana Morty", "Evil Morty", "Frozen Morty", "Genius Morty", "Pickle Morty", "Pickle Rick"];
 
       const names = data.map((u: any) => u.name).sort();
       expect(names).toEqual(expected.sort());
