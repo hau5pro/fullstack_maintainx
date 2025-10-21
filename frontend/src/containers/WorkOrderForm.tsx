@@ -130,7 +130,7 @@ export default function WorkOrderForm() {
                 );
               })
             ) : (
-              <em>None</em>
+              <em>No Assignees</em>
             )}
           </div>
 

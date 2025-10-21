@@ -86,34 +86,33 @@ export default function WorkOrderDetails(props: IProps) {
 
   return (
     <div className="work-order-details">
-      <div className="work-order-header">
-        <button className="button-action" onClick={() => navigate("/workorders")}>
-          <span className="icon icon-back"></span>
-        </button>
-        <h2>{workOrder.name}</h2>
-        <div></div>
-      </div>
-
       <div className="work-order-content">
-        <div>
-          <p className="label">Status</p>
-          <StatusBadge status={workOrder.status}></StatusBadge>
+        <div className="work-order-header">
+          <h2>{workOrder.name}</h2>
         </div>
+
+        <div className="work-order-section">
+          <p className="label">Status</p>
+          <StatusBadge status={workOrder.status} />
+        </div>
+
         <div className="work-order-assignees">
           <p className="label">Assignees</p>
           {workOrder.assignees.length ? (
-            <div>
-              {workOrder.assignees.map((assignee, index) => (
-                <div key={index}>
-                  <WorkOrderAssignee user={assignee} />
-                </div>
+            <div className="assignee-list">
+              {workOrder.assignees.map((assignee) => (
+                <WorkOrderAssignee key={assignee.id} user={assignee} />
               ))}
             </div>
           ) : (
             <em>None</em>
           )}
         </div>
+
         <div className="work-order-button-row">
+          <button className="button-action" onClick={() => navigate("/workorders")}>
+            <span className="icon icon-back"></span> Back
+          </button>
           <button onClick={handleToggleStatus}>
             <span className="icon icon-task"></span> {buttonText(workOrder.status)}
           </button>

@@ -1,3 +1,5 @@
+import "./UnassignedUsers.css";
+
 import { PaginatedResult, User } from "@shared";
 
 import Loading from "../components/library/Loading";
@@ -10,7 +12,6 @@ export default function UnassignedUsers() {
 
   React.useEffect(() => {
     (async () => {
-      
       const { data: users } = await fetchApi<PaginatedResult<User>>({ endpoint: "/users/productivity" });
       setUsers(users);
     })();
@@ -21,18 +22,10 @@ export default function UnassignedUsers() {
   }
 
   return (
-    <div>
+    <div className="unassigned-users">
       <h2>Unassigned Users</h2>
       <div className="users">
-        {users.length ? (
-          users.map((user, index) => (
-            <div key={index}>
-              <WorkOrderAssignee user={user} />
-            </div>
-          ))
-        ) : (
-          <em>None</em>
-        )}
+        {users.length ? users.map((user, index) => <WorkOrderAssignee user={user} />) : <em>None</em>}
       </div>
     </div>
   );

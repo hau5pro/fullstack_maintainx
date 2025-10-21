@@ -1,34 +1,61 @@
 .work-order-assignee {
   position: relative;
-  font-size: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 
-  padding: 0.25rem 0.6rem;
-  border-radius: 0.4rem;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.5rem;
+
   color: var(--color-white);
-  background-color: rgba(255, 255, 255, 0.1);
+  background: linear-gradient(
+    145deg,
+    rgba(30, 71, 108, 0.5),
+    rgba(99, 165, 223, 0.2)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  backdrop-filter: blur(8px) saturate(130%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+
+  transition: all 0.25s ease;
+  cursor: default;
+}
+
+.work-order-assignee:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(
+    145deg,
+    rgba(99, 165, 223, 0.25),
+    rgba(30, 71, 108, 0.55)
+  );
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
 }
 
 /* Tooltip base */
 .work-order-assignee-tooltip {
-  display: none;
   position: absolute;
-  bottom: 125%;
+  bottom: 130%;
   left: 50%;
   transform: translateX(-50%);
-  background-color: rgba(0, 0, 0, 0.85);
+  background: rgba(0, 0, 0, 0.85);
   color: var(--color-white);
   padding: 0.4rem 0.6rem;
-  border-radius: 0.3rem;
+  border-radius: 0.4rem;
   font-size: 0.85rem;
   white-space: nowrap;
   pointer-events: none;
   z-index: 10;
-  visibility: hidden;
   opacity: 0;
-  transition: all 0.3s ease-in-out;
+  visibility: hidden;
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
-/* Small arrow */
 .work-order-assignee-tooltip::after {
   content: "";
   position: absolute;
@@ -42,7 +69,7 @@
 
 /* Show tooltip on hover */
 .work-order-assignee:hover .work-order-assignee-tooltip {
-  display: block;
-  visibility: visible;
   opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(-3px);
 }

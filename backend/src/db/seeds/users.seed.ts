@@ -8,4 +8,5 @@ export const userSeed = [
   { id: 7, name: "Genius Morty", email: "rick@mortys.com" },
   { id: 8, name: "Hammerhead Morty", email: "hammertime@mortys.com" },
   { id: 9, name: "Pickle Morty", email: "letsmarinate@mortys.com" },
+  { id: 10, name: "Pickle Rick", email: "letsferment@rick.pro" },
 ];
